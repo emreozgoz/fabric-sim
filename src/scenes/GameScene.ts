@@ -53,17 +53,12 @@ export class GameScene extends Phaser.Scene {
   private conveyorRenderer!: ConveyorRenderer;
   private inputHandler!: InputHandler;
   private palettePanel!: PalettePanel;
-  private simControls!: SimControls;
   private ghostPreview!: GhostPreview;
   private connectionWire!: ConnectionWire;
   private machineTooltip!: MachineTooltip;
 
-  // Debug text
-  private debugText!: Phaser.GameObjects.Text;
-
   // Performance monitor
   private perfMonitor!: PerformanceMonitor;
-  private perfText!: Phaser.GameObjects.Text;
   private f3Key!: Phaser.Input.Keyboard.Key;
   private frameCount: number = 0;
 
@@ -254,39 +249,19 @@ export class GameScene extends Phaser.Scene {
     this.inputHandler = new InputHandler(this, this.simState, this.palettePanel);
 
     // Simulation controls, ghost, wires, tooltip
-    this.simControls = new SimControls(this, this.simLoop, this.tickScheduler);
+    new SimControls(this, this.simLoop, this.tickScheduler);
     this.ghostPreview = new GhostPreview(this, this.simState);
     this.connectionWire = new ConnectionWire(this, this.simState);
     this.machineTooltip = new MachineTooltip(this, this.simState);
 
-    // Debug text
-    this.debugText = this.add
-      .text(10, 10, '', {
-        fontFamily: 'monospace',
-        fontSize: '14px',
-        color: '#00ff00',
-      })
-      .setScrollFactor(0)
-      .setDepth(100);
-
     // Performance monitor
     this.perfMonitor = new PerformanceMonitor();
-    this.perfText = this.add
-      .text(10, 130, '', {
-        fontFamily: 'monospace',
-        fontSize: '12px',
-        color: '#ffaa00',
-      })
-      .setScrollFactor(0)
-      .setDepth(100)
-      .setVisible(false);
 
     // F3 toggle
     if (this.input.keyboard) {
       this.f3Key = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.F3);
       this.f3Key.on('down', () => {
         this.perfMonitor.visible = !this.perfMonitor.visible;
-        this.perfText.setVisible(this.perfMonitor.visible);
       });
     }
   }
@@ -409,27 +384,17 @@ export class GameScene extends Phaser.Scene {
     // 10. Machine tooltip
     this.machineTooltip.update();
 
-    // 11. Debug text (throttled to every 10th frame)
+    // 11. HTML HUD Updates (throttled to every 10th frame)
     if (++this.frameCount % 10 === 0) {
-      const modeLabel = this.modeManager.getConfig().isSandbox
-        ? 'Sandbox'
-        : this.modeManager.getConfig().mode;
-      this.debugText.setText(
-        [
-          `Tick: ${this.simState.tick}`,
-          `Items: ${this.simState.items.count}`,
-          `Machines: ${this.simState.machines.count}`,
-          `Zoom: ${this.cameras.main.zoom.toFixed(2)}`,
-          `Speed: ${this.simControls.getSpeedLabel()}`,
-          `Mode: ${modeLabel}`,
-        ].join('\n'),
-      );
+      const elTick = document.getElementById('stat-tick');
+      const elItems = document.getElementById('stat-items');
+      const elMachines = document.getElementById('stat-machines');
+
+      if (elTick) elTick.textContent = this.simState.tick.toLocaleString();
+      if (elItems) elItems.textContent = this.simState.items.count.toLocaleString();
+      if (elMachines) elMachines.textContent = this.simState.machines.count.toLocaleString();
     }
 
-    // 12. Performance overlay (updated every frame when visible)
-    if (this.perfMonitor.visible) {
-      this.perfText.setText(this.perfMonitor.getOverlayText());
-    }
 
     this.perfMonitor.endFrame();
   }
@@ -512,9 +477,15 @@ export class GameScene extends Phaser.Scene {
       tooltipEl.remove();
     }
 
-    // Hide palette panel
+    // Hide HTML Panels
     const palette = document.getElementById('palette');
     if (palette) palette.classList.remove('visible');
+
+    const topBar = document.getElementById('top-bar');
+    if (topBar) topBar.classList.remove('visible');
+
+    const actionBar = document.getElementById('action-bar');
+    if (actionBar) actionBar.classList.remove('visible');
 
     // Clear palette panel HTML
     const machineList = document.getElementById('machine-list');

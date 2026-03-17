@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fabric Simulator - Visual Mockup (Shapez.io Style)</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Courier New', monospace;
+      background: #0a0a0a;
+      color: #fff;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #3fb950;
+      font-size: 32px;
+    }
+    .info {
+      background: #161b22;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      border: 2px solid #21262d;
+    }
+    .info h2 {
+      color: #58a6ff;
+      margin-bottom: 10px;
+    }
+    .info ul {
+      margin-left: 20px;
+      line-height: 1.8;
+    }
+    .styles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+    .style-box {
+      background: #161b22;
+      border: 3px solid #21262d;
+      border-radius: 12px;
+      padding: 20px;
+      transition: all 0.3s;
+    }
+    .style-box:hover {
+      border-color: #3fb950;
+      transform: scale(1.02);
+    }
+    .style-title {
+      font-size: 20px;
+      margin-bottom: 15px;
+      color: #ffa657;
+      text-align: center;
+    }
+    canvas {
+      display: block;
+      margin: 0 auto;
+      border: 2px solid #000;
+      border-radius: 4px;
+    }
+    .color-palette {
+      margin-top: 15px;
+      padding: 10px;
+      background: #0d1117;
+      border-radius: 6px;
+    }
+    .color-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+      align-items: center;
+      font-size: 12px;
+    }
+    .color-swatch {
+      width: 30px;
+      height: 30px;
+      border: 2px solid #000;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .comparison {
+      background: #161b22;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 30px;
+      border: 2px solid #21262d;
+    }
+    .comparison h2 {
+      color: #ff7b72;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+    .vote-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .vote-btn {
+      padding: 12px 24px;
+      font-size: 16px;
+      font-family: 'Courier New', monospace;
+      background: #21262d;
+      color: #fff;
+      border: 3px solid #3fb950;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .vote-btn:hover {
+      background: #3fb950;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎨 Fabric Simulator - Shapez.io Style Mockup</h1>
+
+    <div class="info">
+      <h2>📋 Ne Göreceksin?</h2>
+      <ul>
+        <li><strong>4 Farklı Görsel Stil</strong> - Shapez.io'dan ilham alan varyasyonlar</li>
+        <li><strong>Kalın Konturlar</strong> (outline) - 3-4px siyah çerçeve</li>
+        <li><strong>Vibrant Renkler</strong> - Her makine tipi için benzersiz parlak renk</li>
+        <li><strong>Büyük Item'lar</strong> - Daha görünür ve parlak</li>
+        <li><strong>Koyu Background</strong> - Shapez tarzı #0d1117</li>
+      </ul>
+    </div>
+
+    <div class="styles-grid">
+      <!-- Style 1: Classic Shapez -->
+      <div class="style-box">
+        <div class="style-title">Style 1: Classic Shapez</div>
+        <canvas id="canvas1" width="600" height="400"></canvas>
+        <div class="color-palette">
+          <div class="color-row">
+            <div class="color-swatch" style="background: #3fb950;"></div>
+            <span>Source (Green)</span>
+          </div>
+          <div class="color-row">
+            <div class="color-swatch" style="background: #f85149;"></div>
+            <span>Cutter (Red)</span>
+          </div>
+          <div class="color-row">
+            <div class="color-swatch" style="background: #a371f7;"></div>
+            <span>Rotator (Purple)</span>
+          </div>
+          <div class="color-row">
+            <div class="color-swatch" style="background: #ffa657;"></div>
+            <span>Mixer (Orange)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Style 2: Neon Glow -->
+      <div class="style-box">
+        <div class="style-title">Style 2: Neon Glow (Parlak)</div>
+        <canvas id="canvas2" width="600" height="400"></canvas>
+        <div class="color-palette">
+          <div class="color-row">
+            <div class="color-swatch" style="background: #00ff88;"></div>
+            <span>Source (Neon Green)</span>
+          </div>
+          <div class="color-row">
+            <div class="color-swatch" style="background: #ff3366;"></div>
+            <span>Cutter (Hot Pink)</span>
+          </div>
+          <div class="color-row">
+            <div class="color-swatch" style="background: #cc66ff;"></div>
+            <span>Rotator (Bright Purple)</span>
+          </div>
+          <div class="color-row">
+            <div class="color-swatch" style="background: #ffaa00;"></div>
+            <span>Mixer (Golden)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Style 3: Pastel Soft -->
+      <div class="style-box">
+        <div class="style-title">Style 3: Pastel Soft (Yumuşak)</div>
+        <canvas id="canvas3" width="600" height="400"></canvas>
+        <div class="color-palette">
+          <div class="color-row">
+            <div class="color-swatch" style="background: #8fd4a0;"></div>
+            <span>Source (Soft Green)</span>
+          </div>
+          <div class="color-row">
+            <div class="color-swatch" style="background: #ff9999;"></div>
+            <span>Cutter (Soft Red)</span>
+          </div>
+          <div class="color-row">
+            <div class="color-swatch" style="background: #c9a9e3;"></div>
+            <span>Rotator (Soft Purple)</span>
+          </div>
+          <div class="color-row">
+            <div class="color-swatch" style="background: #ffc999;"></div>
+            <span>Mixer (Soft Orange)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Style 4: Industrial Dark -->
+      <div class="style-box">
+        <div class="style-title">Style 4: Industrial Dark (Koyu)</div>
+        <canvas id="canvas4" width="600" height="400"></canvas>
+        <div class="color-palette">
+          <div class="color-row">
+            <div class="color-swatch" style="background: #2d5a3d;"></div>
+            <span>Source (Dark Green)</span>
+          </div>
+          <div class="color-row">
+            <div class="color-swatch" style="background: #8b2e2e;"></div>
+            <span>Cutter (Dark Red)</span>
+          </div>
+          <div class="color-row">
+            <div class="color-swatch" style="background: #6b4d8b;"></div>
+            <span>Rotator (Dark Purple)</span>
+          </div>
+          <div class="color-row">
+            <div class="color-swatch" style="background: #996633;"></div>
+            <span>Mixer (Brown)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comparison">
+      <h2>🎯 Hangisi En Güzel?</h2>
+      <p style="text-align: center; margin-bottom: 15px;">
+        Her canvas'ta gerçek oyun layout'u göreceksin:<br>
+        <strong>Grid + Makineler + Item'lar + Konveyörler</strong>
+      </p>
+      <div class="vote-buttons">
+        <button class="vote-btn" onclick="selectStyle(1)">Style 1 ✓</button>
+        <button class="vote-btn" onclick="selectStyle(2)">Style 2 ✓</button>
+        <button class="vote-btn" onclick="selectStyle(3)">Style 3 ✓</button>
+        <button class="vote-btn" onclick="selectStyle(4)">Style 4 ✓</button>
+      </div>
+      <p id="selection" style="text-align: center; margin-top: 20px; color: #3fb950; font-size: 18px;"></p>
+    </div>
+  </div>
+
+  <script>
+    // Machine types with their visuals
+    const machines = [
+      { name: 'Source', x: 50, y: 100, width: 48, height: 48, icon: '▶' },
+      { name: 'Cutter', x: 200, y: 100, width: 96, height: 48, icon: '✂' },
+      { name: 'Rotator', x: 400, y: 100, width: 48, height: 48, icon: '↻' },
+      { name: 'Mixer', x: 50, y: 250, width: 96, height: 96, icon: '+' },
+      { name: 'Splitter', x: 250, y: 270, width: 48, height: 48, icon: 'Y' },
+      { name: 'Sink', x: 450, y: 270, width: 48, height: 48, icon: '▼' },
+    ];
+
+    // Item positions (simulating conveyor flow)
+    const items = [
+      { x: 130, y: 120, color: '#ff4444' },
+      { x: 330, y: 120, color: '#4488ff' },
+      { x: 180, y: 290, color: '#44ff88' },
+      { x: 380, y: 290, color: '#ffdd44' },
+    ];
+
+    // Color palettes for each style
+    const palettes = {
+      1: { // Classic Shapez
+        bg: '#0d1117',
+        grid: '#21262d',
+        outline: '#000000',
+        machines: ['#3fb950', '#f85149', '#a371f7', '#ffa657', '#58a6ff', '#79c0ff'],
+      },
+      2: { // Neon Glow
+        bg: '#0a0a14',
+        grid: '#1a1a2e',
+        outline: '#000000',
+        machines: ['#00ff88', '#ff3366', '#cc66ff', '#ffaa00', '#00ccff', '#8899ff'],
+      },
+      3: { // Pastel Soft
+        bg: '#1a1a24',
+        grid: '#2a2a34',
+        outline: '#3a3a44',
+        machines: ['#8fd4a0', '#ff9999', '#c9a9e3', '#ffc999', '#99ccff', '#aaddff'],
+      },
+      4: { // Industrial Dark
+        bg: '#0f0f0f',
+        grid: '#1f1f1f',
+        outline: '#000000',
+        machines: ['#2d5a3d', '#8b2e2e', '#6b4d8b', '#996633', '#3d5a8b', '#4d6b8b'],
+      }
+    };
+
+    function drawStyle(canvasId, styleNum) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      const palette = palettes[styleNum];
+
+      // Background
+      ctx.fillStyle = palette.bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Grid
+      ctx.strokeStyle = palette.grid;
+      ctx.lineWidth = 1;
+      const gridSize = 48;
+      for (let x = 0; x < canvas.width; x += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      // Draw conveyor lines (simple gray lines)
+      ctx.strokeStyle = '#6e7681';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(98, 124);
+      ctx.lineTo(200, 124);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(296, 124);
+      ctx.lineTo(400, 124);
+      ctx.stroke();
+
+      // Draw machines with outlines (Shapez style)
+      machines.forEach((machine, idx) => {
+        // Outline (thick black border)
+        ctx.fillStyle = palette.outline;
+        ctx.fillRect(machine.x - 4, machine.y - 4, machine.width + 8, machine.height + 8);
+
+        // Machine fill
+        ctx.fillStyle = palette.machines[idx % palette.machines.length];
+        ctx.fillRect(machine.x, machine.y, machine.width, machine.height);
+
+        // Icon in center
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 24px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(machine.icon, machine.x + machine.width / 2, machine.y + machine.height / 2);
+
+        // Machine name below
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '12px monospace';
+        ctx.fillText(machine.name, machine.x + machine.width / 2, machine.y + machine.height + 15);
+      });
+
+      // Draw items (with outline)
+      items.forEach(item => {
+        // Outline
+        ctx.fillStyle = '#000000';
+        ctx.beginPath();
+        ctx.arc(item.x, item.y, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Item fill
+        ctx.fillStyle = item.color;
+        ctx.beginPath();
+        ctx.arc(item.x, item.y, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Glow effect for style 2
+        if (styleNum === 2) {
+          ctx.shadowBlur = 20;
+          ctx.shadowColor = item.color;
+          ctx.fillStyle = item.color;
+          ctx.beginPath();
+          ctx.arc(item.x, item.y, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      });
+
+      // Title overlay
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+      ctx.fillRect(0, 0, canvas.width, 30);
+      ctx.fillStyle = '#3fb950';
+      ctx.font = 'bold 16px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`Style ${styleNum} - Sample Layout`, 10, 20);
+    }
+
+    // Draw all styles
+    drawStyle('canvas1', 1);
+    drawStyle('canvas2', 2);
+    drawStyle('canvas3', 3);
+    drawStyle('canvas4', 4);
+
+    // Selection handler
+    function selectStyle(num) {
+      document.getElementById('selection').textContent = `✨ Style ${num} seçildi! Kodda bunu uygulayayım mı?`;
+
+      // Highlight selected
+      document.querySelectorAll('.vote-btn').forEach(btn => {
+        btn.style.background = '#21262d';
+        btn.style.borderColor = '#3fb950';
+      });
+      event.target.style.background = '#3fb950';
+      event.target.style.borderColor = '#fff';
+    }
+  </script>
+</body>
+</html>

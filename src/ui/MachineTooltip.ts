@@ -19,17 +19,20 @@ export class MachineTooltip {
     this.tooltipEl.style.cssText = `
       position: fixed;
       display: none;
-      background: #16213e;
-      border: 1px solid #4a6fa5;
-      border-radius: 4px;
-      padding: 8px 12px;
-      font-family: monospace;
-      font-size: 12px;
-      color: #c8d6e5;
+      background: rgba(22, 27, 34, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      color: #e6edf3;
       pointer-events: none;
       z-index: 2000;
-      min-width: 160px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      min-width: 180px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      transition: opacity 0.2s ease;
     `;
     document.body.appendChild(this.tooltipEl);
   }

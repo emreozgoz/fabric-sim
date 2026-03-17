@@ -90,10 +90,10 @@ export class ObjectiveHUD {
       .setDepth(200);
 
     // Border
-    this.panelGraphics.lineStyle(1, 0x30363d, 1);
-    this.panelGraphics.fillStyle(0x0d1117, 0.85);
-    this.panelGraphics.fillRoundedRect(panelX, panelY, ObjectiveHUD.PANEL_WIDTH, panelHeight, 6);
-    this.panelGraphics.strokeRoundedRect(panelX, panelY, ObjectiveHUD.PANEL_WIDTH, panelHeight, 6);
+    this.panelGraphics.lineStyle(1, 0xffffff, 0.08);
+    this.panelGraphics.fillStyle(0x161b22, 0.65);
+    this.panelGraphics.fillRoundedRect(panelX, panelY, ObjectiveHUD.PANEL_WIDTH, panelHeight, 16);
+    this.panelGraphics.strokeRoundedRect(panelX, panelY, ObjectiveHUD.PANEL_WIDTH, panelHeight, 16);
 
     // Title "HEDEFLER"
     const titleX = panelX + ObjectiveHUD.PANEL_PADDING + 2;
@@ -151,7 +151,7 @@ export class ObjectiveHUD {
       currentY += ObjectiveHUD.TIMER_HEIGHT;
 
       // Separator line
-      this.panelGraphics.lineStyle(1, 0x30363d, 0.6);
+      this.panelGraphics.lineStyle(1, 0xffffff, 0.08);
       this.panelGraphics.lineBetween(
         panelX + ObjectiveHUD.PANEL_PADDING,
         currentY,

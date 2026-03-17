@@ -10,35 +10,33 @@ const PALETTE_MACHINES: MachineDefinition[] = [
   { id: "logic-gateway", displayName: "Logic Gate", width: 1, height: 1, inputCount: 1, outputCount: 2, processingTicks: 1, inputBufferSize: 2, outputBufferSize: 2, category: "logic" },
 ];
 
-// Category colors
-const CATEGORY_COLORS: Record<string, string> = {
-  producer: '#2d6a4f',
-  processor: '#1d3557',
-  logistics: '#e9c46a',
-  logic: '#9b5de5',
-};
-
 export class PalettePanel {
   private selectedIndex: number = 0;
   private onSelectCallback: ((machineId: string) => void) | null = null;
   private onModeChangeCallback: ((connectMode: boolean) => void) | null = null;
   private filteredMachines: MachineDefinition[] = PALETTE_MACHINES;
 
+  // Track if we are in connect mode
+  private isConnectMode: boolean = false;
+
   constructor() {
     this.buildUI();
     this.selectMachine(0);
+    this.setupConnectButton();
   }
 
-  /** Show the palette panel (adds 'visible' class to #palette). */
+  /** Show the palette panel (adds 'visible' class to #palette, #top-bar, #action-bar). */
   show(): void {
-    const palette = document.getElementById('palette');
-    if (palette) palette.classList.add('visible');
+    document.getElementById('palette')?.classList.add('visible');
+    document.getElementById('top-bar')?.classList.add('visible');
+    document.getElementById('action-bar')?.classList.add('visible');
   }
 
-  /** Hide the palette panel (removes 'visible' class from #palette). */
+  /** Hide the palette panel (removes 'visible' class). */
   hide(): void {
-    const palette = document.getElementById('palette');
-    if (palette) palette.classList.remove('visible');
+    document.getElementById('palette')?.classList.remove('visible');
+    document.getElementById('top-bar')?.classList.remove('visible');
+    document.getElementById('action-bar')?.classList.remove('visible');
   }
 
   /**
@@ -71,21 +69,41 @@ export class PalettePanel {
     this.buildCards(list);
   }
 
+  private getMachineIcon(id: string): string {
+    switch (id) {
+      case 'source': return '▶';
+      case 'cutter': return '✂';
+      case 'rotator': return '↻';
+      case 'splitter': return 'Y';
+      case 'mixer': return '+';
+      case 'logic-gateway': return '?';
+      case 'sink': return '▼';
+      default: return '·';
+    }
+  }
+
   private buildCards(list: HTMLElement): void {
     this.filteredMachines.forEach((def, index) => {
-      const card = document.createElement('div');
-      card.className = 'machine-card';
+      const card = document.createElement('button');
+      card.className = 'machine-btn';
       card.dataset.index = String(index);
+      
+      const iconChar = this.getMachineIcon(def.id);
+      
       card.innerHTML = `
-        <div class="machine-name">${def.displayName}</div>
+        <div class="machine-icon icon-${def.id.split('-')[0]}">${iconChar}</div>
         <div class="machine-info">
-          <span class="machine-size">${def.width}\u00d7${def.height}</span>
-          <span class="machine-ports">${def.inputCount}\u2192${def.outputCount}</span>
-          <span class="machine-time">${def.processingTicks > 0 ? def.processingTicks + 't' : '\u221e'}</span>
+          <span class="machine-name">${def.displayName}</span>
+          <span class="machine-hotkey">${index + 1} · ${def.width}x${def.height}</span>
         </div>
-        <div class="machine-category" style="background:${CATEGORY_COLORS[def.category] ?? '#555'}">${def.category}</div>
       `;
-      card.addEventListener('click', () => this.selectMachine(index));
+      card.addEventListener('click', () => {
+        // If we are in connect mode, turn it off to allow placing
+        if (this.isConnectMode) {
+          this.toggleConnectMode();
+        }
+        this.selectMachine(index);
+      });
       list.appendChild(card);
     });
   }
@@ -94,9 +112,9 @@ export class PalettePanel {
     if (this.filteredMachines.length === 0) return;
     this.selectedIndex = index % this.filteredMachines.length;
     // Update UI
-    const cards = document.querySelectorAll('.machine-card');
-    cards.forEach((card, i) => {
-      card.classList.toggle('selected', i === this.selectedIndex);
+    const buttons = document.querySelectorAll('.machine-btn');
+    buttons.forEach((btn, i) => {
+      btn.classList.toggle('selected', i === this.selectedIndex);
     });
     // Callback
     if (this.onSelectCallback) {
@@ -124,13 +142,41 @@ export class PalettePanel {
   }
 
   setConnectMode(active: boolean): void {
-    const modeEl = document.getElementById('current-mode');
-    if (modeEl) {
-      modeEl.textContent = active ? 'CONNECT' : 'PLACE';
-      modeEl.className = active ? 'mode-connect' : 'mode-place';
+    this.isConnectMode = active;
+    const btnConnect = document.getElementById('btn-connect');
+    if (btnConnect) {
+      if (active) {
+        btnConnect.classList.add('active-connect');
+        btnConnect.textContent = '❌ Cancel (C)';
+      } else {
+        btnConnect.classList.remove('active-connect');
+        btnConnect.textContent = '🔗 Connect (C)';
+      }
     }
+    
+    // Clear selection if in connect mode for visual clarity
+    const buttons = document.querySelectorAll('.machine-btn');
+    if (active) {
+      buttons.forEach(btn => btn.classList.remove('selected'));
+    } else {
+      this.selectMachine(this.selectedIndex);
+    }
+
     if (this.onModeChangeCallback) {
       this.onModeChangeCallback(active);
+    }
+  }
+
+  private toggleConnectMode(): void {
+    this.setConnectMode(!this.isConnectMode);
+  }
+
+  private setupConnectButton(): void {
+    const btnConnect = document.getElementById('btn-connect');
+    if (btnConnect) {
+      btnConnect.addEventListener('click', () => {
+        this.toggleConnectMode();
+      });
     }
   }
 
