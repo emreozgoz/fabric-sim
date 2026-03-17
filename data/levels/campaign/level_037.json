@@ -1,0 +1,110 @@
+{
+  "id": "level_037",
+  "displayName": "Mega Dağıtım",
+  "description": "2 Kaynaktan kademeli Splitter ağacıyla 5 Sink'e dağıtım yap. Her Sink'e 4 ürün teslim et.",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": 150,
+  "allowedMachines": ["source", "splitter", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": null,
+      "shape": null,
+      "quantity": 4
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_b",
+      "color": null,
+      "shape": null,
+      "quantity": 4
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_c",
+      "color": null,
+      "shape": null,
+      "quantity": 4
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_d",
+      "color": null,
+      "shape": null,
+      "quantity": 4
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_e",
+      "color": null,
+      "shape": null,
+      "quantity": 4
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 5 },
+    "two":   { "completedGoals": 5, "ticksUnder": 2200 },
+    "three": { "completedGoals": 5, "ticksUnder": 1300 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 4,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_b",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 10,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 1,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_b",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 4,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_c",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_d",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 10,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_e",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 13,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

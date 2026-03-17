@@ -1,0 +1,12 @@
+{
+  "id": "mixer",
+  "displayName": "Mixer",
+  "width": 2,
+  "height": 2,
+  "inputCount": 2,
+  "outputCount": 1,
+  "processingTicks": 4,
+  "inputBufferSize": 2,
+  "outputBufferSize": 2,
+  "category": "processor"
+}

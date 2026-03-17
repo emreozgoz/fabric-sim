@@ -1,0 +1,72 @@
+{
+  "id": "level_024",
+  "displayName": "Şekil Fabrikası",
+  "description": "Tek kaynaktan 3 farklı şekil üret: SQUARE, TRIANGLE ve DIAMOND. Splitter'ları kademeli kullan.",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": null,
+  "allowedMachines": ["source", "splitter", "cutter", "rotator", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": null,
+      "shape": "SQUARE",
+      "quantity": 4
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_b",
+      "color": null,
+      "shape": "TRIANGLE",
+      "quantity": 4
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_c",
+      "color": null,
+      "shape": "DIAMOND",
+      "quantity": 4
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 3 },
+    "two":   { "completedGoals": 3, "ticksUnder": 2000 },
+    "three": { "completedGoals": 3, "ticksUnder": 1200 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 2,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 17,
+      "gridY": 2,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_b",
+      "definitionId": "sink",
+      "gridX": 17,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_c",
+      "definitionId": "sink",
+      "gridX": 17,
+      "gridY": 12,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

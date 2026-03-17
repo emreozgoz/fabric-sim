@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fabric Simulator</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0a0a1a; display: flex; height: 100vh; overflow: hidden; }
+
+    /* Palette panel — hidden by default, shown by GameScene */
+    #palette {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 200px;
+      height: 100vh;
+      background: #0d1117;
+      border-right: 1px solid #21262d;
+      display: none;
+      flex-direction: column;
+      z-index: 1000;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      color: #c9d1d9;
+      user-select: none;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+
+    #palette.visible {
+      display: flex;
+    }
+
+    #palette h3 {
+      text-align: center;
+      padding: 12px 0 8px;
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: #7f8fa6;
+      border-bottom: 1px solid #21262d;
+      text-transform: uppercase;
+    }
+
+    #machine-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    #machine-list::-webkit-scrollbar { width: 5px; }
+    #machine-list::-webkit-scrollbar-track { background: #0d1117; }
+    #machine-list::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+    #machine-list::-webkit-scrollbar-thumb:hover { background: #484f58; }
+
+    .machine-card {
+      padding: 8px 10px;
+      margin-bottom: 4px;
+      border: 1px solid transparent;
+      border-left: 2px solid transparent;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #161b22;
+    }
+
+    .machine-card:hover {
+      background: #1c2333;
+      border-left-color: #484f58;
+    }
+
+    .machine-card.selected {
+      border-color: transparent;
+      border-left-color: #f0a500;
+      background: #1c2333;
+      box-shadow: none;
+    }
+
+    .machine-name {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #e6edf3;
+    }
+
+    .machine-info {
+      display: flex;
+      gap: 8px;
+      font-size: 10px;
+      color: #7f8fa6;
+      margin-bottom: 4px;
+    }
+
+    .machine-category {
+      display: inline-block;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 1px 6px;
+      border-radius: 2px;
+      color: #e6edf3;
+    }
+
+    /* Mode indicator */
+    #mode-indicator {
+      padding: 10px;
+      border-top: 1px solid #21262d;
+      text-align: center;
+    }
+
+    #current-mode {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+
+    #current-mode.mode-place,
+    #current-mode:not(.mode-connect) {
+      color: #2ea043;
+    }
+
+    #current-mode.mode-connect {
+      color: #d29922;
+    }
+
+    #mode-help {
+      font-size: 10px;
+      color: #484f58;
+    }
+
+    /* Game container — full screen by default, shifts when palette is visible */
+    #game-container {
+      margin-left: 0;
+      width: 100vw;
+      height: 100vh;
+      transition: margin-left 0.15s, width 0.15s;
+    }
+
+    #palette.visible ~ #game-container {
+      margin-left: 200px;
+      width: calc(100vw - 200px);
+    }
+  </style>
+</head>
+<body>
+  <div id="palette">
+    <h3>MACHINES</h3>
+    <div id="machine-list"></div>
+    <div id="mode-indicator">
+      <div id="current-mode">PLACE</div>
+      <div id="mode-help">[C] Connect | [RMB] Delete</div>
+    </div>
+  </div>
+  <div id="game-container"></div>
+  <script type="module" src="./src/index.ts"></script>
+</body>
+</html>

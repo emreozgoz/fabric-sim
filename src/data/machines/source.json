@@ -1,0 +1,12 @@
+{
+  "id": "source",
+  "displayName": "Source",
+  "width": 1,
+  "height": 1,
+  "inputCount": 0,
+  "outputCount": 1,
+  "processingTicks": 0,
+  "inputBufferSize": 0,
+  "outputBufferSize": 4,
+  "category": "producer"
+}

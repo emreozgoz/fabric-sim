@@ -1,0 +1,72 @@
+{
+  "id": "level_029",
+  "displayName": "Altı Renk",
+  "description": "6 farklı rengi Logic Gateway ve Splitter kullanarak 3 ayrı Sink'e yönlendir. Her Sink'e tam 3 ürün teslim et.",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": 120,
+  "allowedMachines": ["source", "logic-gateway", "splitter", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": null,
+      "shape": null,
+      "quantity": 3
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_b",
+      "color": null,
+      "shape": null,
+      "quantity": 3
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_c",
+      "color": null,
+      "shape": null,
+      "quantity": 3
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 3 },
+    "two":   { "completedGoals": 3, "ticksUnder": 1800 },
+    "three": { "completedGoals": 3, "ticksUnder": 1000 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 2,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_b",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_c",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 12,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

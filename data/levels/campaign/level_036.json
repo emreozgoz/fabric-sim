@@ -1,0 +1,74 @@
+{
+  "id": "level_036",
+  "displayName": "Sarı Üretimi",
+  "description": "3 Mixer'ı zincirle: RED→BLUE→GREEN→YELLOW. 5 YELLOW ürünü Sink'e teslim et.",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": null,
+  "allowedMachines": ["source", "mixer", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": "YELLOW",
+      "shape": null,
+      "quantity": 5
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 1 },
+    "two":   { "completedGoals": 1, "ticksUnder": 2400 },
+    "three": { "completedGoals": 1, "ticksUnder": 1400 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 1,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_b",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 4,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_c",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_d",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 10,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_e",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 13,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

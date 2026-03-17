@@ -1,0 +1,42 @@
+{
+  "id": "level_007",
+  "displayName": "Elmas Üretimi",
+  "description": "Üç Cutter zincirleyerek DIAMOND şekli üret: CIRCLE→SQUARE→TRIANGLE→DIAMOND.",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": null,
+  "allowedMachines": ["source", "cutter", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": null,
+      "shape": "DIAMOND",
+      "quantity": 8
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 1 },
+    "two":   { "completedGoals": 1, "ticksUnder": 1000 },
+    "three": { "completedGoals": 1, "ticksUnder": 500 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 2,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 17,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

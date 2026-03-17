@@ -1,0 +1,50 @@
+{
+  "id": "level_006",
+  "displayName": "İki Kaynak",
+  "description": "İki kaynağı aynı Sink'e bağlayarak 20 item teslim et.",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": null,
+  "allowedMachines": ["source", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": null,
+      "shape": null,
+      "quantity": 20
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 1 },
+    "two":   { "completedGoals": 1, "ticksUnder": 800 },
+    "three": { "completedGoals": 1, "ticksUnder": 400 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 2,
+      "gridY": 4,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_b",
+      "definitionId": "source",
+      "gridX": 2,
+      "gridY": 10,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 12,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

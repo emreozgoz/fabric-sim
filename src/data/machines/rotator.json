@@ -1,0 +1,12 @@
+{
+  "id": "rotator",
+  "displayName": "Rotator",
+  "width": 1,
+  "height": 1,
+  "inputCount": 1,
+  "outputCount": 1,
+  "processingTicks": 2,
+  "inputBufferSize": 2,
+  "outputBufferSize": 2,
+  "category": "processor"
+}

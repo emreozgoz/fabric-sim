@@ -1,0 +1,65 @@
+{
+  "id": "level_025",
+  "displayName": "Karmaşık Ağ",
+  "description": "2 kaynağı Logic Gateway, Mixer ve Cutter ile işleyerek BLUE SQUARE ve diğer ürünleri üret.",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": null,
+  "allowedMachines": ["source", "logic-gateway", "mixer", "cutter", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": "BLUE",
+      "shape": "SQUARE",
+      "quantity": 5
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_b",
+      "color": null,
+      "shape": null,
+      "quantity": 5
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 2 },
+    "two":   { "completedGoals": 2, "ticksUnder": 1800 },
+    "three": { "completedGoals": 2, "ticksUnder": 1000 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 2,
+      "gridY": 4,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_b",
+      "definitionId": "source",
+      "gridX": 2,
+      "gridY": 10,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 17,
+      "gridY": 4,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_b",
+      "definitionId": "sink",
+      "gridX": 17,
+      "gridY": 10,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

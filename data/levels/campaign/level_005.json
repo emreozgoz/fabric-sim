@@ -1,0 +1,57 @@
+{
+  "id": "level_005",
+  "displayName": "Renk Kapısı",
+  "description": "Logic Gateway kullanarak renklere göre iki Sink'e 5'er item teslim et.",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": null,
+  "allowedMachines": ["source", "logic-gateway", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": null,
+      "shape": null,
+      "quantity": 5
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_b",
+      "color": null,
+      "shape": null,
+      "quantity": 5
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 2 },
+    "two":   { "completedGoals": 2, "ticksUnder": 1000 },
+    "three": { "completedGoals": 2, "ticksUnder": 500 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 2,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 15,
+      "gridY": 3,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_b",
+      "definitionId": "sink",
+      "gridX": 15,
+      "gridY": 11,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

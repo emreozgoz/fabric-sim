@@ -1,0 +1,65 @@
+{
+  "id": "level_038",
+  "displayName": "Son Sınav",
+  "description": "Belirli renk+şekil kombinasyonları üret: 4 RED DIAMOND ve 4 BLUE STAR. Renk sıralaması ve şekil dönüşümü gerektirir.",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": 180,
+  "allowedMachines": ["source", "cutter", "rotator", "splitter", "mixer", "logic-gateway", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": "RED",
+      "shape": "DIAMOND",
+      "quantity": 4
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_b",
+      "color": "BLUE",
+      "shape": "STAR",
+      "quantity": 4
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 2 },
+    "two":   { "completedGoals": 2, "ticksUnder": 2700 },
+    "three": { "completedGoals": 2, "ticksUnder": 1600 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 5,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_b",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 9,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 5,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_b",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 9,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

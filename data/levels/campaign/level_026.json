@@ -1,0 +1,42 @@
+{
+  "id": "level_026",
+  "displayName": "Zamanlı Şekiller",
+  "description": "Zaman baskısı altında 4 Cutter zinciriyle 10 STAR üret. Hızlı ol!",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": 90,
+  "allowedMachines": ["source", "cutter", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": null,
+      "shape": "STAR",
+      "quantity": 10
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 1 },
+    "two":   { "completedGoals": 1, "ticksUnder": 1200 },
+    "three": { "completedGoals": 1, "ticksUnder": 800 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

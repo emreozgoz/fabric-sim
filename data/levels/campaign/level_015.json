@@ -1,0 +1,80 @@
+{
+  "id": "level_015",
+  "displayName": "Üçgen Fabrikası",
+  "description": "Büyük ölçekli üretim! İki kaynaktan Rotator ve Splitter kullanarak üç Sink'e 10'ar TRIANGLE teslim et.",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": 120,
+  "allowedMachines": ["source", "rotator", "splitter", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": null,
+      "shape": "TRIANGLE",
+      "quantity": 10
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_b",
+      "color": null,
+      "shape": "TRIANGLE",
+      "quantity": 10
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_c",
+      "color": null,
+      "shape": "TRIANGLE",
+      "quantity": 10
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 3 },
+    "two":   { "completedGoals": 3, "ticksUnder": 2000 },
+    "three": { "completedGoals": 3, "ticksUnder": 1200 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 2,
+      "gridY": 4,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_b",
+      "definitionId": "source",
+      "gridX": 2,
+      "gridY": 10,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 17,
+      "gridY": 2,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_b",
+      "definitionId": "sink",
+      "gridX": 17,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_c",
+      "definitionId": "sink",
+      "gridX": 17,
+      "gridY": 12,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

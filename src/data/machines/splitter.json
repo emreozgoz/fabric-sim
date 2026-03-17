@@ -1,0 +1,12 @@
+{
+  "id": "splitter",
+  "displayName": "Splitter",
+  "width": 1,
+  "height": 1,
+  "inputCount": 1,
+  "outputCount": 2,
+  "processingTicks": 1,
+  "inputBufferSize": 2,
+  "outputBufferSize": 2,
+  "category": "logistics"
+}

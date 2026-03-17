@@ -1,0 +1,88 @@
+{
+  "id": "level_034",
+  "displayName": "Fabrika Müdürü",
+  "description": "Tüm makine türlerini kullanarak çoklu hedefleri karşıla: 5 BLUE SQUARE, 5 GREEN TRIANGLE ve 10 herhangi ürün.",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": 180,
+  "allowedMachines": ["source", "cutter", "rotator", "splitter", "mixer", "logic-gateway", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": "BLUE",
+      "shape": "SQUARE",
+      "quantity": 5
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_b",
+      "color": "GREEN",
+      "shape": "TRIANGLE",
+      "quantity": 5
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_c",
+      "color": null,
+      "shape": null,
+      "quantity": 10
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 3 },
+    "two":   { "completedGoals": 3, "ticksUnder": 2700 },
+    "three": { "completedGoals": 3, "ticksUnder": 1600 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 2,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_b",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_c",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 12,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 2,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_b",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_c",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 12,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

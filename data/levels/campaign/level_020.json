@@ -1,0 +1,95 @@
+{
+  "id": "level_020",
+  "displayName": "Büyük Dağıtım",
+  "description": "2 kaynaktan kademeli Splitter'larla 4 hedefe dağıtım yap. Her hedefe 5 ürün gönder.",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": 120,
+  "allowedMachines": ["source", "splitter", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": null,
+      "shape": null,
+      "quantity": 5
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_b",
+      "color": null,
+      "shape": null,
+      "quantity": 5
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_c",
+      "color": null,
+      "shape": null,
+      "quantity": 5
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_d",
+      "color": null,
+      "shape": null,
+      "quantity": 5
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 4 },
+    "two":   { "completedGoals": 4, "ticksUnder": 1500 },
+    "three": { "completedGoals": 4, "ticksUnder": 900 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 2,
+      "gridY": 4,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_b",
+      "definitionId": "source",
+      "gridX": 2,
+      "gridY": 10,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 17,
+      "gridY": 2,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_b",
+      "definitionId": "sink",
+      "gridX": 17,
+      "gridY": 5,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_c",
+      "definitionId": "sink",
+      "gridX": 17,
+      "gridY": 9,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_d",
+      "definitionId": "sink",
+      "gridX": 17,
+      "gridY": 12,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

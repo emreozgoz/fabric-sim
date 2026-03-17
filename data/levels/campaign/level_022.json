@@ -1,0 +1,81 @@
+{
+  "id": "level_022",
+  "displayName": "Hızlı Teslimat",
+  "description": "4 kaynaktan 2 hedefe hızlıca 50 ürün teslim et. Zaman kısıtlı!",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": 45,
+  "allowedMachines": ["source", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": null,
+      "shape": null,
+      "quantity": 25
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_b",
+      "color": null,
+      "shape": null,
+      "quantity": 25
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 2 },
+    "two":   { "completedGoals": 2, "ticksUnder": 600 },
+    "three": { "completedGoals": 2, "ticksUnder": 400 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 2,
+      "gridY": 2,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_b",
+      "definitionId": "source",
+      "gridX": 2,
+      "gridY": 5,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_c",
+      "definitionId": "source",
+      "gridX": 2,
+      "gridY": 9,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_d",
+      "definitionId": "source",
+      "gridX": 2,
+      "gridY": 12,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 10,
+      "gridY": 4,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_b",
+      "definitionId": "sink",
+      "gridX": 10,
+      "gridY": 10,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

@@ -1,0 +1,50 @@
+{
+  "id": "level_012",
+  "displayName": "Zamanlı Üretim",
+  "description": "İlk zamanlı seviye! 60 saniye içinde iki kaynaktan 30 item teslim et.",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": 60,
+  "allowedMachines": ["source", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": null,
+      "shape": null,
+      "quantity": 30
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 1 },
+    "two":   { "completedGoals": 1, "ticksUnder": 1500 },
+    "three": { "completedGoals": 1, "ticksUnder": 900 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 2,
+      "gridY": 5,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_b",
+      "definitionId": "source",
+      "gridX": 2,
+      "gridY": 9,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 12,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

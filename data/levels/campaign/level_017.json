@@ -1,0 +1,42 @@
+{
+  "id": "level_017",
+  "displayName": "Yıldız Hattı",
+  "description": "4 Cutter zinciriyle CIRCLE'ı STAR'a dönüştür: CIRCLE→SQUARE→TRIANGLE→DIAMOND→STAR.",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": null,
+  "allowedMachines": ["source", "cutter", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": null,
+      "shape": "STAR",
+      "quantity": 6
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 1 },
+    "two":   { "completedGoals": 1, "ticksUnder": 1200 },
+    "three": { "completedGoals": 1, "ticksUnder": 700 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd C:/Users/emre.ozgoz/Desktop/fabric-simulator && npm init -y 2>&1)",
+      "Bash(cd C:/Users/emre.ozgoz/Desktop/fabric-simulator && npm install --save-dev typescript 2>&1)",
+      "Bash(npx tsc:*)",
+      "Bash(npm install:*)",
+      "Bash(npx vitest:*)",
+      "Bash(cd \"C:/Users/emre.ozgoz/Desktop/fabric-simulator\" && for f in data/levels/campaign/level_*.json; do python3 -c \"import json; json.load\\(open\\('$f'\\)\\)\" 2>&1 && echo \"OK: $f\" || echo \"FAIL: $f\"; done)",
+      "Bash(cd \"C:/Users/emre.ozgoz/Desktop/fabric-simulator\" && node -e \"\nconst fs = require\\('fs'\\);\nconst path = require\\('path'\\);\nconst dir = 'data/levels/campaign';\nconst files = fs.readdirSync\\(dir\\).filter\\(f => f.endsWith\\('.json'\\)\\).sort\\(\\);\nconsole.log\\('Total files:', files.length\\);\nlet errors = 0;\nfor \\(const f of files\\) {\n  try {\n    const data = JSON.parse\\(fs.readFileSync\\(path.join\\(dir, f\\), 'utf8'\\)\\);\n    if \\(!data.id || !data.goals || !data.prePlacedMachines\\) {\n      console.log\\('MISSING FIELDS:', f\\);\n      errors++;\n    }\n  } catch\\(e\\) {\n    console.log\\('INVALID JSON:', f, e.message\\);\n    errors++;\n  }\n}\nif \\(errors === 0\\) console.log\\('All JSON files valid!'\\);\nelse console.log\\('Errors:', errors\\);\n\")",
+      "Bash(cd \"C:/Users/emre.ozgoz/Desktop/fabric-simulator\" && node -e \"const fs=require\\('fs'\\),p=require\\('path'\\),d='data/levels/campaign',files=fs.readdirSync\\(d\\).filter\\(f=>f.endsWith\\('.json'\\)\\).sort\\(\\);console.log\\('Total:',files.length\\);let e=0;for\\(const f of files\\){try{const j=JSON.parse\\(fs.readFileSync\\(p.join\\(d,f\\),'utf8'\\)\\);if\\(!j.id||!j.goals||!j.prePlacedMachines\\){console.log\\('BAD:',f\\);e++}}catch\\(x\\){console.log\\('ERR:',f,x.message\\);e++}};console.log\\(e?'Errors: '+e:'All valid'\\)\")",
+      "Bash(cd \"C:/Users/emre.ozgoz/Desktop/fabric-simulator\" && node -e 'const fs=require\\(\"fs\"\\),p=require\\(\"path\"\\),d=\"data/levels/campaign\",files=fs.readdirSync\\(d\\).filter\\(f=>f.endsWith\\(\".json\"\\)\\).sort\\(\\);console.log\\(\"Total:\",files.length\\);let e=0;for\\(const f of files\\){try{const j=JSON.parse\\(fs.readFileSync\\(p.join\\(d,f\\),\"utf8\"\\)\\);if\\(!\\(j.id&&j.goals&&j.prePlacedMachines\\)\\){console.log\\(\"BAD:\",f\\);e++}}catch\\(x\\){console.log\\(\"ERR:\",f,x.message\\);e++}};console.log\\(e?\"Errors: \"+e:\"All valid\"\\)')",
+      "Bash(git init:*)"
+    ]
+  }
+}

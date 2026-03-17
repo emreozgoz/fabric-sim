@@ -1,0 +1,65 @@
+{
+  "id": "level_033",
+  "displayName": "Hassas Üretim",
+  "description": "Bir hatta Rotator ile STAR, diğer hatta Cutter ile DIAMOND üret. Her Sink'e 8 ürün teslim et.",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": 150,
+  "allowedMachines": ["source", "cutter", "rotator", "splitter", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": null,
+      "shape": "STAR",
+      "quantity": 8
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_b",
+      "color": null,
+      "shape": "DIAMOND",
+      "quantity": 8
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 2 },
+    "two":   { "completedGoals": 2, "ticksUnder": 2200 },
+    "three": { "completedGoals": 2, "ticksUnder": 1300 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 4,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_b",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 10,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 4,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_b",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 10,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

@@ -1,0 +1,12 @@
+{
+  "id": "cutter",
+  "displayName": "Cutter",
+  "width": 2,
+  "height": 1,
+  "inputCount": 1,
+  "outputCount": 1,
+  "processingTicks": 3,
+  "inputBufferSize": 2,
+  "outputBufferSize": 2,
+  "category": "processor"
+}

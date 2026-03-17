@@ -1,0 +1,157 @@
+{
+  "id": "level_039",
+  "displayName": "Sonsuz Fabrika",
+  "description": "6 Kaynak ve 6 Sink ile büyük ölçekli üretim. Her Sink'e 10 ürün teslim et. Toplam 60 ürün hedefi.",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": 240,
+  "allowedMachines": ["source", "cutter", "rotator", "splitter", "mixer", "logic-gateway", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": null,
+      "shape": null,
+      "quantity": 10
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_b",
+      "color": null,
+      "shape": null,
+      "quantity": 10
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_c",
+      "color": null,
+      "shape": null,
+      "quantity": 10
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_d",
+      "color": null,
+      "shape": null,
+      "quantity": 10
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_e",
+      "color": null,
+      "shape": null,
+      "quantity": 10
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_f",
+      "color": null,
+      "shape": null,
+      "quantity": 10
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 6 },
+    "two":   { "completedGoals": 6, "ticksUnder": 3600 },
+    "three": { "completedGoals": 6, "ticksUnder": 2200 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 1,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_b",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 3,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_c",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 6,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_d",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 8,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_e",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 11,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_f",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 13,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 1,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_b",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 3,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_c",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 6,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_d",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 8,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_e",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 11,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_f",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 13,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

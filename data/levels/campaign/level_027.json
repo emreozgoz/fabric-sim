@@ -1,0 +1,88 @@
+{
+  "id": "level_027",
+  "displayName": "Tam Fabrika",
+  "description": "Tüm makine türlerini kullanarak 3 farklı hedef tamamla. Gerçek bir fabrika kur!",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": null,
+  "allowedMachines": ["source", "cutter", "rotator", "splitter", "mixer", "logic-gateway", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": null,
+      "shape": "SQUARE",
+      "quantity": 5
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_b",
+      "color": null,
+      "shape": "TRIANGLE",
+      "quantity": 5
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_c",
+      "color": null,
+      "shape": null,
+      "quantity": 5
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 3 },
+    "two":   { "completedGoals": 3, "ticksUnder": 2000 },
+    "three": { "completedGoals": 3, "ticksUnder": 1200 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 3,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_b",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_c",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 11,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 3,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_b",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_c",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 11,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

@@ -1,0 +1,12 @@
+{
+  "id": "conveyor",
+  "displayName": "Conveyor",
+  "width": 1,
+  "height": 1,
+  "inputCount": 1,
+  "outputCount": 1,
+  "processingTicks": 0,
+  "inputBufferSize": 1,
+  "outputBufferSize": 1,
+  "category": "logistics"
+}

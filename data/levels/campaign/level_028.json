@@ -1,0 +1,111 @@
+{
+  "id": "level_028",
+  "displayName": "Son Hat",
+  "description": "En zorlu seviye! 4 kaynaktan DIAMOND, STAR, BLUE ve GREEN ürünleri aynı anda üret.",
+  "gridWidth": 20,
+  "gridHeight": 15,
+  "timeLimitSeconds": 180,
+  "allowedMachines": ["source", "cutter", "rotator", "splitter", "mixer", "logic-gateway", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": null,
+      "shape": "DIAMOND",
+      "quantity": 5
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_b",
+      "color": null,
+      "shape": "STAR",
+      "quantity": 5
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_c",
+      "color": "BLUE",
+      "shape": null,
+      "quantity": 5
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_d",
+      "color": "GREEN",
+      "shape": null,
+      "quantity": 5
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 4 },
+    "two":   { "completedGoals": 4, "ticksUnder": 2500 },
+    "three": { "completedGoals": 4, "ticksUnder": 1500 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 2,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_b",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 5,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_c",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 9,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_d",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 12,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 2,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_b",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 5,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_c",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 9,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_d",
+      "definitionId": "sink",
+      "gridX": 18,
+      "gridY": 12,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}

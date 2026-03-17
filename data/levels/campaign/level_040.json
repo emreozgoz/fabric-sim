@@ -1,0 +1,111 @@
+{
+  "id": "level_040",
+  "displayName": "Büyük Final",
+  "description": "Nihai meydan okuma! 4 Kaynak, 4 Sink. Her Sink'e belirli renk ve şekil teslim et. Tüm makineleri kullanarak fabrika kur!",
+  "gridWidth": 24,
+  "gridHeight": 18,
+  "timeLimitSeconds": 300,
+  "allowedMachines": ["source", "cutter", "rotator", "splitter", "mixer", "logic-gateway", "sink"],
+  "goals": [
+    {
+      "type": "deliver",
+      "sinkId": "sink_a",
+      "color": "RED",
+      "shape": "CIRCLE",
+      "quantity": 8
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_b",
+      "color": "BLUE",
+      "shape": "DIAMOND",
+      "quantity": 8
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_c",
+      "color": "GREEN",
+      "shape": "STAR",
+      "quantity": 8
+    },
+    {
+      "type": "deliver",
+      "sinkId": "sink_d",
+      "color": "YELLOW",
+      "shape": "SQUARE",
+      "quantity": 8
+    }
+  ],
+  "starThresholds": {
+    "one":   { "completedGoals": 4 },
+    "two":   { "completedGoals": 4, "ticksUnder": 4500 },
+    "three": { "completedGoals": 4, "ticksUnder": 2800 }
+  },
+  "prePlacedMachines": [
+    {
+      "localId": "source_a",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 3,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_b",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_c",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 11,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "source_d",
+      "definitionId": "source",
+      "gridX": 1,
+      "gridY": 15,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_a",
+      "definitionId": "sink",
+      "gridX": 22,
+      "gridY": 3,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_b",
+      "definitionId": "sink",
+      "gridX": 22,
+      "gridY": 7,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_c",
+      "definitionId": "sink",
+      "gridX": 22,
+      "gridY": 11,
+      "rotation": "RIGHT",
+      "locked": true
+    },
+    {
+      "localId": "sink_d",
+      "definitionId": "sink",
+      "gridX": 22,
+      "gridY": 15,
+      "rotation": "RIGHT",
+      "locked": true
+    }
+  ],
+  "prePlacedConnections": []
+}
