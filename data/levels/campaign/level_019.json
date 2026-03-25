@@ -5,7 +5,7 @@
   "gridWidth": 20,
   "gridHeight": 15,
   "timeLimitSeconds": null,
-  "allowedMachines": ["source", "mixer", "sink"],
+  "allowedMachines": ["extractor", "mixer", "sink"],
   "goals": [
     {
       "type": "deliver",
@@ -23,7 +23,7 @@
   "prePlacedMachines": [
     {
       "localId": "source_a",
-      "definitionId": "source",
+      "definitionId": "extractor",
       "gridX": 1,
       "gridY": 3,
       "rotation": "RIGHT",
@@ -31,7 +31,7 @@
     },
     {
       "localId": "source_b",
-      "definitionId": "source",
+      "definitionId": "extractor",
       "gridX": 1,
       "gridY": 7,
       "rotation": "RIGHT",
@@ -39,7 +39,7 @@
     },
     {
       "localId": "source_c",
-      "definitionId": "source",
+      "definitionId": "extractor",
       "gridX": 1,
       "gridY": 11,
       "rotation": "RIGHT",

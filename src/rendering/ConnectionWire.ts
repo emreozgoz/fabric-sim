@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { TILE_SIZE } from '../config.js';
 import { SimulationState } from '../core/simulation/SimulationState.js';
+import { findOrthogonalPath } from '../core/grid/Pathfinder.js';
+import { worldToGridX, worldToGridY } from './RenderConstants.js';
 
 export class ConnectionWire {
   private graphics: Phaser.GameObjects.Graphics;
@@ -22,22 +24,43 @@ export class ConnectionWire {
     const def = this.state.machineRegistry.get(this.state.machines.getDefinitionId(fromMachineId));
     if (!def) return;
 
-    // Source position (center of machine)
-    const fromX = (this.state.machines.getGridX(fromMachineId) + def.width / 2) * TILE_SIZE;
-    const fromY = (this.state.machines.getGridY(fromMachineId) + def.height / 2) * TILE_SIZE;
+    // Source position (grid)
+    const fromGridX = this.state.machines.getGridX(fromMachineId);
+    const fromGridY = this.state.machines.getGridY(fromMachineId);
 
-    // Mouse position
+    // Mouse position (grid)
     const pointer = this.scene.input.activePointer;
-    const toX = pointer.worldX;
-    const toY = pointer.worldY;
+    const toGridX = worldToGridX(pointer.worldX);
+    const toGridY = worldToGridY(pointer.worldY);
 
-    // Draw dashed line
-    this.graphics.lineStyle(2, 0x4cc9f0, 0.7);
-    this.graphics.lineBetween(fromX, fromY, toX, toY);
+    // Assume target is 1x1 for the preview
+    const path = findOrthogonalPath(
+      fromGridX, fromGridY, def.width, def.height,
+      toGridX, toGridY, 1, 1
+    );
+
+    // Draw dashed L-shape orthogonal line
+    this.graphics.beginPath();
+    this.graphics.lineStyle(2, 0x4cc9f0, 0.8);
+
+    for (let i = 0; i < path.length; i++) {
+      const pLocX = path[i].x * TILE_SIZE;
+      const pLocY = path[i].y * TILE_SIZE;
+      if (i === 0) {
+        this.graphics.moveTo(pLocX, pLocY);
+      } else {
+        this.graphics.lineTo(pLocX, pLocY);
+      }
+    }
+    this.graphics.strokePath();
 
     // Draw small circle at endpoints
-    this.graphics.fillStyle(0x4cc9f0, 0.8);
-    this.graphics.fillCircle(fromX, fromY, 4);
-    this.graphics.fillCircle(toX, toY, 4);
+    this.graphics.fillStyle(0x4cc9f0, 1.0);
+    const firstPt = path[0];
+    const lastPt = path[path.length - 1];
+    if (firstPt && lastPt) {
+      this.graphics.fillCircle(firstPt.x * TILE_SIZE, firstPt.y * TILE_SIZE, 5);
+      this.graphics.fillCircle(lastPt.x * TILE_SIZE, lastPt.y * TILE_SIZE, 5);
+    }
   }
 }

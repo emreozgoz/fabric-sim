@@ -12,6 +12,7 @@ import { SinkCounter } from '../core/goals/SinkCounter.js';
 import { setSinkCounter } from '../core/machines/MachineBehaviors.js';
 import { MachineDefinition } from '../core/machines/MachineDefinition.js';
 import { CONVEYOR_SPEED } from '../config.js';
+import { findOrthogonalPath } from '../core/grid/Pathfinder.js';
 
 const DIRECTION_MAP: Record<DirectionName, Direction> = {
   UP: Direction.UP,
@@ -76,7 +77,7 @@ export class LevelLoader {
       machineIdMap.set(pm.localId, machineId);
 
       // Apply source configuration (color/shape)
-      if (pm.definitionId === 'source' && pm.config) {
+      if (pm.definitionId === 'extractor' && pm.config) {
         LevelLoader.applySourceConfig(machineId, pm.config, state);
       }
     }
@@ -88,7 +89,16 @@ export class LevelLoader {
       if (fromId === undefined || toId === undefined) continue;
 
       try {
-        const connId = state.connections.create(fromId, pc.fromPort, toId, pc.toPort);
+        const fromDefId = state.machines.getDefinitionId(fromId);
+        const toDefId = state.machines.getDefinitionId(toId);
+        const fromDef = state.machineRegistry.get(fromDefId)!;
+        const toDef = state.machineRegistry.get(toDefId)!;
+
+        const path = findOrthogonalPath(
+          state.machines.getGridX(fromId), state.machines.getGridY(fromId), fromDef.width, fromDef.height,
+          state.machines.getGridX(toId), state.machines.getGridY(toId), toDef.width, toDef.height
+        );
+        const connId = state.connections.create(fromId, pc.fromPort, toId, pc.toPort, path);
         const convId = state.conveyors.create(connId, pc.conveyorCapacity, CONVEYOR_SPEED);
         state.connections.setConveyorId(connId, convId);
       } catch (e) {

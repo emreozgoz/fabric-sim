@@ -5,12 +5,11 @@ import {
   LAYER_ITEM,
   COLOR_CONVEYOR,
   COLOR_CONVEYOR_BACKPRESSURE,
-  ITEM_COLORS,
-  lerp,
   clamp,
 } from './RenderConstants.js';
 import { drawItemShape } from './ItemShapeDrawer.js';
 import { SimulationState } from '../core/simulation/SimulationState.js';
+import { getPointAlongPath } from '../core/grid/Pathfinder.js';
 
 export class ConveyorRenderer {
   private scene: Phaser.Scene;
@@ -55,31 +54,37 @@ export class ConveyorRenderer {
       const toDef = machineRegistry.get(machines.getDefinitionId(conn.toMachineId));
       if (!fromDef || !toDef) continue;
 
-      // World positions (center of machines)
-      const fromX = (machines.getGridX(conn.fromMachineId) + fromDef.width / 2) * TILE_SIZE;
-      const fromY = (machines.getGridY(conn.fromMachineId) + fromDef.height / 2) * TILE_SIZE;
-      const toX = (machines.getGridX(conn.toMachineId) + toDef.width / 2) * TILE_SIZE;
-      const toY = (machines.getGridY(conn.toMachineId) + toDef.height / 2) * TILE_SIZE;
+      const pathPoints = conn.path.map(p => ({ x: p.x * TILE_SIZE, y: p.y * TILE_SIZE }));
 
-      // Frustum culling: check if the conveyor line's bounding box overlaps the viewport
-      const lineMinX = Math.min(fromX, toX);
-      const lineMaxX = Math.max(fromX, toX);
-      const lineMinY = Math.min(fromY, toY);
-      const lineMaxY = Math.max(fromY, toY);
+      // Frustum culling: check if the conveyor's bounding box overlaps the viewport
+      let lineMinX = Infinity, lineMaxX = -Infinity, lineMinY = Infinity, lineMaxY = -Infinity;
+      for (const p of pathPoints) {
+        if (p.x < lineMinX) lineMinX = p.x;
+        if (p.x > lineMaxX) lineMaxX = p.x;
+        if (p.y < lineMinY) lineMinY = p.y;
+        if (p.y > lineMaxY) lineMaxY = p.y;
+      }
+
       if (lineMaxX < vx || lineMinX > vr || lineMaxY < vy || lineMinY > vb) {
         continue;
       }
 
-      // Draw conveyor line
+      // Draw conveyor path segments with a slight width scaling
       const bp = conveyors.hasBackpressure(cId);
-      this.graphics.lineStyle(4, bp ? COLOR_CONVEYOR_BACKPRESSURE : COLOR_CONVEYOR, 0.8);
-      this.graphics.lineBetween(fromX, fromY, toX, toY);
+      this.graphics.lineStyle(6, bp ? COLOR_CONVEYOR_BACKPRESSURE : COLOR_CONVEYOR, 0.8);
 
-      // Draw small arrow at midpoint showing direction
-      const midX = (fromX + toX) / 2;
-      const midY = (fromY + toY) / 2;
+      this.graphics.beginPath();
+      this.graphics.moveTo(pathPoints[0].x, pathPoints[0].y);
+      for (let i = 1; i < pathPoints.length; i++) {
+        this.graphics.lineTo(pathPoints[i].x, pathPoints[i].y);
+      }
+      this.graphics.strokePath();
+
+      // Draw small circles at joints/midpoints for texture
       this.graphics.fillStyle(bp ? COLOR_CONVEYOR_BACKPRESSURE : 0xaaaaaa);
-      this.graphics.fillCircle(midX, midY, 3);
+      for (const p of pathPoints) {
+        this.graphics.fillCircle(p.x, p.y, 3);
+      }
 
       // Draw items on conveyor with interpolated positions
       const count = conveyors.getCount(cId);
@@ -99,20 +104,25 @@ export class ConveyorRenderer {
 
           if (itemId < 0) continue;
 
-          // Calculate interpolated position
+          // Calculate interpolated position along the orthogonal path
           const progress = clamp((currentTick - insertTick) / travelTicks, 0, 1);
-          const ix = lerp(fromX, toX, progress);
-          const iy = lerp(fromY, toY, progress);
+          const { x: ix, y: iy } = getPointAlongPath(pathPoints, progress);
 
           // Skip items that are off-screen
           if (ix < vx || ix > vr || iy < vy || iy > vb) continue;
 
-          // Get item color and shape
-          const colorIdx = items.isAlive(itemId) ? items.getColor(itemId) : 3;
-          const shapeIdx = items.isAlive(itemId) ? items.getShape(itemId) : 0;
-          const color = ITEM_COLORS[colorIdx] ?? 0xffcc00;
+          // Get 4-quadrant item colors and shapes
+          const colors = [255, 255, 255, 255];
+          const shapes = [255, 255, 255, 255];
 
-          drawItemShape(this.itemGraphics, ix, iy, 6, shapeIdx, color);
+          if (items.isAlive(itemId)) {
+            for (let q = 0; q < 4; q++) {
+              colors[q] = items.getColorQuad(itemId, q);
+              shapes[q] = items.getShapeQuad(itemId, q);
+            }
+          }
+
+          drawItemShape(this.itemGraphics, ix, iy, 6, shapes, colors);
         }
       }
     }

@@ -4,11 +4,12 @@
 // Uses MachineBehaviors for per-machine-type logic.
 // ============================================================
 
-import { EMPTY_SLOT, MachineState, ItemColor, ItemShape } from '../simulation/types.js';
+import { EMPTY_SLOT, MachineState } from '../simulation/types.js';
 import { MachineStore } from './MachineStore.js';
 import { MachineRegistry } from './MachineRegistry.js';
 import { MachineBufferStore } from '../buffers/MachineBufferStore.js';
 import { ItemStore } from '../items/ItemStore.js';
+import { EnvironmentStore } from '../grid/EnvironmentStore.js';
 import { getBehavior, mixerSecondItems } from './MachineBehaviors.js';
 import { SOURCE_INTERVAL } from '../../config.js';
 
@@ -23,8 +24,7 @@ export class MachineSystem {
    *
    * Uses MachineBehaviors for:
    *   - acquireInput: custom input port logic (e.g., Mixer needs 2 inputs)
-   *   - resolveOutputPort: which output port to route to (e.g., Splitter round-robin)
-   *   - transformItem: modify the item before output (e.g., Cutter changes shape)
+   *   - processOutput: modifies items, handles physical splitting (spawning items), tracks sink consumption, and enqueues to buffers.
    */
   static processMachines(
     machines: MachineStore,
@@ -43,7 +43,7 @@ export class MachineSystem {
       const defId = machines.getDefinitionId(id);
 
       // Source machines don't process — they generate in Phase 4.
-      if (defId === 'source') continue;
+      if (defId === 'extractor') continue;
 
       const def = registry.get(defId);
       if (def === undefined) continue;
@@ -51,21 +51,16 @@ export class MachineSystem {
       const behavior = getBehavior(defId);
       const outputPortIds = machines.getOutputPortIds(id);
 
-      const isSink = outputPortIds.length === 0;
-
       // ── BLOCKED: try to unblock ──────────────────────────────
-      // Note: Sink machines (no output ports) never enter BLOCKED state.
       if (state === MachineState.BLOCKED) {
         const processingItem = machines.getProcessingItem(id);
-        const portIdx = behavior.resolveOutputPort(id, processingItem, machines, items, currentTick);
-        const outputBufferId = outputPortIds[portIdx];
-        if (buffers.isFull(outputBufferId)) continue; // still blocked
+        const processed = behavior.processOutput(id, processingItem, machines, items, buffers, currentTick);
 
-        behavior.transformItem(processingItem, items, id);
-        buffers.enqueue(outputBufferId, processingItem);
-        machines.setProcessingItem(id, EMPTY_SLOT);
-        machines.setState(id, MachineState.IDLE);
-        state = MachineState.IDLE; // fall through to try grabbing next item
+        if (processed) {
+          machines.setProcessingItem(id, EMPTY_SLOT);
+          machines.setState(id, MachineState.IDLE);
+          state = MachineState.IDLE; // fall through to try grabbing next item
+        }
       }
 
       // ── PROCESSING: check if done ────────────────────────────
@@ -73,28 +68,14 @@ export class MachineSystem {
         if (currentTick < machines.getProcessingEndTick(id)) continue; // still processing
 
         const processingItem = machines.getProcessingItem(id);
+        const processed = behavior.processOutput(id, processingItem, machines, items, buffers, currentTick);
 
-        // Sink: consume the item (transform records it, then destroy)
-        if (isSink) {
-          behavior.transformItem(processingItem, items, id);
-          items.destroy(processingItem);
+        if (processed) {
           machines.setProcessingItem(id, EMPTY_SLOT);
           machines.setState(id, MachineState.IDLE);
           state = MachineState.IDLE; // fall through
         } else {
-          // Processing complete -> try to place in resolved output port.
-          const portIdx = behavior.resolveOutputPort(id, processingItem, machines, items, currentTick);
-          const outputBufferId = outputPortIds[portIdx];
-          if (buffers.isFull(outputBufferId)) {
-            machines.setState(id, MachineState.BLOCKED);
-            continue;
-          }
-
-          behavior.transformItem(processingItem, items, id);
-          buffers.enqueue(outputBufferId, processingItem);
-          machines.setProcessingItem(id, EMPTY_SLOT);
-          machines.setState(id, MachineState.IDLE);
-          state = MachineState.IDLE; // fall through
+          machines.setState(id, MachineState.BLOCKED);
         }
       }
 
@@ -117,24 +98,19 @@ export class MachineSystem {
   }
 
   /**
-   * Phase 4: Source Generation
+   * Phase 4: Extractor Generation
    *
-   * Iterates all alive machines in ID order.
-   * Source machines create a new item each tick (if output port has space).
-   * Color rotates based on currentTick % 6, shape is always CIRCLE.
+   * Iterates all alive extractors in ID order.
+   * Extractors create a new item each tick (if output port has space and placed on a resource).
    */
   static generateSourceItems(
     machines: MachineStore,
     buffers: MachineBufferStore,
     items: ItemStore,
+    environment: EnvironmentStore,
     currentTick: number,
   ): void {
-    // Only spawn items every SOURCE_INTERVAL ticks
     if (currentTick % SOURCE_INTERVAL !== 0) return;
-
-    const color = (Math.floor(currentTick / SOURCE_INTERVAL) % 6) as ItemColor;
-    const shape = ItemShape.CIRCLE;
-    const typeId = 0;
 
     const sourceIds = machines.sourceIds;
     const sourceCount = machines.sourceCount;
@@ -142,13 +118,21 @@ export class MachineSystem {
       const id = sourceIds[idx];
       if (!machines.isAlive(id)) continue;
 
+      // Check environment at machine location
+      const x = machines.getGridX(id);
+      const y = machines.getGridY(id);
+      const resource = environment.getResource(x, y);
+
+      // If no resource node underneath, Extractor does nothing
+      if (!resource) continue;
+
       const outputPortIds = machines.getOutputPortIds(id);
       if (outputPortIds.length === 0) continue;
 
       const outputBufferId = outputPortIds[0];
       if (buffers.isFull(outputBufferId)) continue;
 
-      const itemId = items.create(typeId, color, shape);
+      const itemId = items.create(0, resource.color, resource.shape);
       if (itemId === EMPTY_SLOT) continue;
 
       buffers.enqueue(outputBufferId, itemId);

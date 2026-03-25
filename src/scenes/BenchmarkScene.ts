@@ -9,9 +9,10 @@ import { createSimulationState } from '../core/simulation/SimulationState.js';
 import { SimulationLoop } from '../core/simulation/SimulationLoop.js';
 import { MachineDefinition } from '../core/machines/MachineDefinition.js';
 import { PerformanceMonitor } from '../debug/PerformanceMonitor.js';
+import { findOrthogonalPath } from '../core/grid/Pathfinder.js';
 
 const MACHINE_DEFS: MachineDefinition[] = [
-  { id: "source", displayName: "Source", width: 1, height: 1, inputCount: 0, outputCount: 1, processingTicks: 0, inputBufferSize: 0, outputBufferSize: 4, category: "producer" },
+  { id: "extractor", displayName: "Source", width: 1, height: 1, inputCount: 0, outputCount: 1, processingTicks: 0, inputBufferSize: 0, outputBufferSize: 4, category: "producer" },
   { id: "cutter", displayName: "Cutter", width: 2, height: 1, inputCount: 1, outputCount: 1, processingTicks: 3, inputBufferSize: 2, outputBufferSize: 2, category: "processor" },
   { id: "rotator", displayName: "Rotator", width: 1, height: 1, inputCount: 1, outputCount: 1, processingTicks: 2, inputBufferSize: 2, outputBufferSize: 2, category: "processor" },
   { id: "splitter", displayName: "Splitter", width: 1, height: 1, inputCount: 1, outputCount: 2, processingTicks: 1, inputBufferSize: 2, outputBufferSize: 2, category: "logistics" },
@@ -22,7 +23,7 @@ const DEFAULT_MACHINE_COUNT = 500;
 const RIGHT = 1; // Direction.RIGHT
 
 // Pattern cycle: source, cutter, rotator, splitter
-const PATTERN = ['source', 'cutter', 'rotator', 'splitter'] as const;
+const PATTERN = ['extractor', 'cutter', 'rotator', 'splitter'] as const;
 
 export class BenchmarkScene extends Phaser.Scene {
   constructor() {
@@ -106,7 +107,11 @@ export class BenchmarkScene extends Phaser.Scene {
         if (!fromDef || !toDef) continue;
         if (fromDef.outputCount === 0 || toDef.inputCount === 0) continue;
 
-        const connId = state.connections.create(fromId, 0, toId, 0);
+        const path = findOrthogonalPath(
+          state.machines.getGridX(fromId), state.machines.getGridY(fromId), fromDef.width, fromDef.height,
+          state.machines.getGridX(toId), state.machines.getGridY(toId), toDef.width, toDef.height
+        );
+        const connId = state.connections.create(fromId, 0, toId, 0, path);
         if (connId !== -1) {
           const convId = state.conveyors.create(connId, 3, 1);
           state.connections.setConveyorId(connId, convId);

@@ -4,6 +4,10 @@ import { ZOOM_MIN, ZOOM_MAX, ZOOM_SPEED, PAN_SPEED } from '../config.js';
 export class CameraSystem {
   private scene: Phaser.Scene;
   private cursors: {
+    UP: Phaser.Input.Keyboard.Key;
+    DOWN: Phaser.Input.Keyboard.Key;
+    LEFT: Phaser.Input.Keyboard.Key;
+    RIGHT: Phaser.Input.Keyboard.Key;
     W: Phaser.Input.Keyboard.Key;
     A: Phaser.Input.Keyboard.Key;
     S: Phaser.Input.Keyboard.Key;
@@ -19,13 +23,17 @@ export class CameraSystem {
     // Center camera on grid
     cam.centerOn(worldWidth / 4, worldHeight / 4);
 
-    // Keyboard pan (WASD)
+    // Keyboard pan (WASD and Arrows)
     if (scene.input.keyboard) {
       this.cursors = {
-        W: scene.input.keyboard.addKey('W'),
-        A: scene.input.keyboard.addKey('A'),
-        S: scene.input.keyboard.addKey('S'),
-        D: scene.input.keyboard.addKey('D'),
+        UP: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.UP),
+        DOWN: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.DOWN),
+        LEFT: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.LEFT),
+        RIGHT: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.RIGHT),
+        W: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W),
+        A: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A),
+        S: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S),
+        D: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D),
       };
     }
 
@@ -53,13 +61,14 @@ export class CameraSystem {
     this.scene.cameras.main.centerOn(worldX, worldY);
   }
 
-  update(): void {
+  update(delta: number): void {
     if (!this.cursors) return;
     const cam = this.scene.cameras.main;
-    const speed = PAN_SPEED / cam.zoom;
-    if (this.cursors.W.isDown) cam.scrollY -= speed;
-    if (this.cursors.S.isDown) cam.scrollY += speed;
-    if (this.cursors.A.isDown) cam.scrollX -= speed;
-    if (this.cursors.D.isDown) cam.scrollX += speed;
+    const speed = (PAN_SPEED * (delta / 16.6)) / cam.zoom;
+
+    if (this.cursors.W.isDown || this.cursors.UP.isDown) cam.scrollY -= speed;
+    if (this.cursors.S.isDown || this.cursors.DOWN.isDown) cam.scrollY += speed;
+    if (this.cursors.A.isDown || this.cursors.LEFT.isDown) cam.scrollX -= speed;
+    if (this.cursors.D.isDown || this.cursors.RIGHT.isDown) cam.scrollX += speed;
   }
 }

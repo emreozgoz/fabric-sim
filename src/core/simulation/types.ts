@@ -25,6 +25,7 @@ export const GRID_HEIGHT = 200;
 // Using regular enums (not const enum) for Vite/esbuild compatibility
 
 export enum ItemColor {
+  EMPTY = 255,
   RED = 0,
   BLUE = 1,
   GREEN = 2,
@@ -34,6 +35,7 @@ export enum ItemColor {
 }
 
 export enum ItemShape {
+  EMPTY = 255,
   CIRCLE = 0,
   SQUARE = 1,
   TRIANGLE = 2,

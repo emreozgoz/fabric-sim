@@ -6,93 +6,63 @@
 
 import Phaser from 'phaser';
 
-// ItemShape enum values: CIRCLE=0, SQUARE=1, TRIANGLE=2, DIAMOND=3, STAR=4
+// ItemShape enum values: CIRCLE=0, SQUARE=1, TRIANGLE=2, DIAMOND=3, STAR=4, EMPTY=255
+import { ITEM_COLORS } from './RenderConstants.js';
 
-/**
- * Draw an item shape on a Phaser Graphics object.
- * All shapes are drawn centered at (x, y) with the given radius.
- */
 export function drawItemShape(
   gfx: Phaser.GameObjects.Graphics,
   x: number,
   y: number,
   radius: number,
-  shapeIdx: number,
-  fillColor: number,
+  shapes: number[],
+  colors: number[],
 ): void {
-  gfx.fillStyle(fillColor);
+  for (let i = 0; i < 4; i++) {
+    const shape = shapes[i];
+    const colorIdx = colors[i];
 
-  switch (shapeIdx) {
-    case 0: // CIRCLE
-      gfx.fillCircle(x, y, radius);
-      gfx.lineStyle(1, 0xffffff, 0.5);
-      gfx.strokeCircle(x, y, radius);
-      break;
+    if (shape === 255 || colorIdx === 255) {
+      continue; // EMPTY
+    }
 
-    case 1: // SQUARE
-      gfx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-      gfx.lineStyle(1, 0xffffff, 0.5);
-      gfx.strokeRect(x - radius, y - radius, radius * 2, radius * 2);
-      break;
+    const fillColor = ITEM_COLORS[colorIdx] ?? 0xffcc00;
+    gfx.fillStyle(fillColor);
+    gfx.lineStyle(1, 0xFFFFFF, 0.4);
 
-    case 2: // TRIANGLE
-      gfx.fillTriangle(
-        x, y - radius,
-        x - radius, y + radius,
-        x + radius, y + radius,
-      );
-      gfx.lineStyle(1, 0xffffff, 0.5);
-      gfx.strokeTriangle(
-        x, y - radius,
-        x - radius, y + radius,
-        x + radius, y + radius,
-      );
-      break;
+    // Phaser Angles:
+    // 0 = right, PI/2 = down, PI = left, -PI/2 = up
+    // Quadrants mapping:
+    // i=0 (TR): -PI/2 to 0
+    // i=1 (BR): 0 to PI/2
+    // i=2 (BL): PI/2 to PI
+    // i=3 (TL): PI to -PI/2 (-PI to -PI/2 in phaser is valid too)
 
-    case 3: // DIAMOND
-      gfx.fillPoints([
-        new Phaser.Geom.Point(x, y - radius),
-        new Phaser.Geom.Point(x + radius, y),
-        new Phaser.Geom.Point(x, y + radius),
-        new Phaser.Geom.Point(x - radius, y),
-      ], true);
-      gfx.lineStyle(1, 0xffffff, 0.5);
-      gfx.strokePoints([
-        new Phaser.Geom.Point(x, y - radius),
-        new Phaser.Geom.Point(x + radius, y),
-        new Phaser.Geom.Point(x, y + radius),
-        new Phaser.Geom.Point(x - radius, y),
-      ], true);
-      break;
+    let startAngle = 0;
+    let endAngle = 0;
 
-    case 4: // STAR (5-pointed)
-      drawStar(gfx, x, y, radius, fillColor);
-      break;
+    switch (i) {
+      case 0: startAngle = -Math.PI / 2; endAngle = 0; break;
+      case 1: startAngle = 0; endAngle = Math.PI / 2; break;
+      case 2: startAngle = Math.PI / 2; endAngle = Math.PI; break;
+      case 3: startAngle = -Math.PI; endAngle = -Math.PI / 2; break;
+    }
 
-    default:
-      gfx.fillCircle(x, y, radius);
-      break;
+    if (shape === 0) {
+      // CIRCLE (Quarter Arc)
+      gfx.beginPath();
+      gfx.moveTo(x, y);
+      gfx.arc(x, y, radius, startAngle, endAngle, false);
+      gfx.closePath();
+      gfx.fill();
+      gfx.strokePath();
+    } else {
+      // SQUARE (or fallback for Triangle/Diamond/Star for now)
+      const isTop = (i === 0 || i === 3);
+      const isRight = (i === 0 || i === 1);
+      const qX = x + (isRight ? 0 : -radius);
+      const qY = y + (isTop ? -radius : 0);
+      gfx.fillRect(qX, qY, radius, radius);
+      gfx.strokeRect(qX, qY, radius, radius);
+    }
   }
-}
-
-function drawStar(
-  gfx: Phaser.GameObjects.Graphics,
-  cx: number,
-  cy: number,
-  radius: number,
-  _fillColor: number,
-): void {
-  const points: Phaser.Geom.Point[] = [];
-  const innerRadius = radius * 0.45;
-  for (let i = 0; i < 10; i++) {
-    const angle = (Math.PI / 2) * -1 + (Math.PI / 5) * i;
-    const r = i % 2 === 0 ? radius : innerRadius;
-    points.push(new Phaser.Geom.Point(
-      cx + Math.cos(angle) * r,
-      cy + Math.sin(angle) * r,
-    ));
-  }
-  gfx.fillPoints(points, true);
-  gfx.lineStyle(1, 0xffffff, 0.5);
-  gfx.strokePoints(points, true);
 }

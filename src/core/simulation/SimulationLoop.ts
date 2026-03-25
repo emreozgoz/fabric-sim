@@ -62,11 +62,12 @@ export class SimulationLoop {
       currentTick,
     );
 
-    // Phase 4: Source Generation
+    // Phase 4: Extractor Generation
     MachineSystem.generateSourceItems(
       s.machines,
       s.machineBuffers,
       s.items,
+      s.environment,
       currentTick,
     );
 

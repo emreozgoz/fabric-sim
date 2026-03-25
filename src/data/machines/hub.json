@@ -1,0 +1,12 @@
+{
+    "id": "hub",
+    "displayName": "HUB",
+    "width": 4,
+    "height": 4,
+    "inputCount": 4,
+    "outputCount": 0,
+    "inputBufferSize": 10,
+    "outputBufferSize": 0,
+    "processingTicks": 0,
+    "category": "utility"
+}

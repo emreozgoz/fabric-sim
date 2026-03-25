@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fabric Simulator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #0d1117;
+      --glass-bg: rgba(22, 27, 34, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --text-main: #e6edf3;
+      --text-muted: #7f8fa6;
+      --accent: #3fb950;
+      --accent-hover: #46cf59;
+      --accent-glow: rgba(63, 185, 80, 0.4);
+      --bg-grid: #21262d;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      font-family: 'Outfit', sans-serif;
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      /* Background pattern */
+      background-image:
+        linear-gradient(var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+      background-size: 40px 40px;
+      position: relative;
+      user-select: none;
+    }
+
+    /* Game container overlays on the background and is placed under the UI */
+    #game-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 10;
+    }
+
+    /* Top Information Bar */
+    .top-bar {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 12px 32px;
+      display: none;
+      /* hidden until shown by logic */
+      gap: 40px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      z-index: 100;
+      animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .top-bar.visible {
+      display: flex;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 60px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+    }
+
+    /* Floating Toolbar (Left) */
+    .toolbar {
+      position: absolute;
+      left: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 16px;
+      display: none;
+      /* hidden until shown */
+      flex-direction: column;
+      gap: 12px;
+      width: 260px;
+      max-height: 85vh;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+      z-index: 100;
+      animation: slideRight 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toolbar.visible {
+      display: flex;
+    }
+
+    .toolbar-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      padding-left: 8px;
+    }
+
+    #machine-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    #machine-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    #machine-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    #machine-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+
+    .machine-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      color: white;
+      text-align: left;
+    }
+
+    .machine-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateX(4px);
+    }
+
+    .machine-btn.selected {
+      background: rgba(63, 185, 80, 0.1);
+      border-color: var(--accent);
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .machine-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+      border: 2px solid #000;
+      flex-shrink: 0;
+    }
+
+    /* Machine Colors based on Category/Type */
+    .icon-source {
+      background: #3fb950;
+    }
+
+    .icon-cutter {
+      background: #f85149;
+    }
+
+    .icon-rotator {
+      background: #a371f7;
+    }
+
+    .icon-splitter {
+      background: #58a6ff;
+    }
+
+    .icon-mixer {
+      background: #ffa657;
+    }
+
+    .icon-logic {
+      background: #9b5de5;
+    }
+
+    .icon-sink {
+      background: #6e7681;
+    }
+
+    .machine-info {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .machine-name {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .machine-hotkey {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Bottom Action Bar */
+    .action-bar {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 30px;
+      padding: 8px 12px;
+      display: none;
+      /* hidden until shown */
+      gap: 8px;
+      z-index: 100;
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .action-bar.visible {
+      display: flex;
+    }
+
+    .action-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 20px;
+      border-radius: 20px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .action-btn:hover {
+      color: white;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .action-btn.active-connect {
+      color: #000;
+      background: #d29922;
+      /* Warning/yellow color for connect mode */
+      font-weight: 600;
+      box-shadow: 0 0 15px rgba(210, 153, 34, 0.4);
+    }
+
+    .action-btn.primary {
+      background: var(--accent);
+      color: #000;
+      font-weight: 600;
+    }
+
+    .action-btn.primary:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    /* Animations */
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translate(-50%, -20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+
+    @keyframes slideRight {
+      from {
+        opacity: 0;
+        transform: translate(-20px, -50%);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(0, -50%);
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+  </style>
+  <script type="module" crossorigin src="/assets/index-BxZWoyAD.js"></script>
+</head>
+
+<body>
+
+  <div id="game-container"></div>
+
+  <!-- Top Stats -->
+  <div id="top-bar" class="top-bar">
+    <div class="stat">
+      <span class="stat-label">Tick</span>
+      <span class="stat-value" id="stat-tick">0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Speed</span>
+      <span class="stat-value" id="stat-speed">1x</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Machines</span>
+      <span class="stat-value" id="stat-machines">0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Items</span>
+      <span class="stat-value" id="stat-items">0</span>
+    </div>
+  </div>
+
+  <!-- Left Toolbar -->
+  <div id="palette" class="toolbar">
+    <div class="toolbar-title">Build Menu</div>
+    <div id="machine-list"></div>
+  </div>
+
+  <!-- Bottom Actions -->
+  <div id="action-bar" class="action-bar">
+    <button class="action-btn" id="btn-delete" title="Delete Machine">🗑️ Delete (RMB)</button>
+    <button class="action-btn" id="btn-connect" title="Connect Machines">🔗 Connect (C)</button>
+    <button class="action-btn" id="btn-slow" title="Slower">- Slower</button>
+    <button class="action-btn" id="btn-fast" title="Faster">+ Faster</button>
+    <button class="action-btn primary" id="btn-playpause">⏸ Pause (Space)</button>
+  </div>
+
+</body>
+
+</html>

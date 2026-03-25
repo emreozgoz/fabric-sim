@@ -3,6 +3,7 @@
 // ============================================================
 
 import { EMPTY_SLOT } from '../simulation/types.js';
+import { Point } from '../grid/Pathfinder.js';
 
 const EMPTY_CONNECTIONS: readonly number[] = [];
 
@@ -13,6 +14,7 @@ export interface ConnectionEdge {
   toMachineId: number;
   toPort: number;
   conveyorId: number; // assigned later when conveyor is created
+  path: Point[];      // Orthogonal grid path for rendering items
 }
 
 export class ConnectionStore {
@@ -34,6 +36,7 @@ export class ConnectionStore {
     fromPort: number,
     toMachineId: number,
     toPort: number,
+    path: Point[],
   ): number {
     if (this.wouldCreateCycle(fromMachineId, toMachineId)) {
       throw new Error(
@@ -49,6 +52,7 @@ export class ConnectionStore {
       toMachineId,
       toPort,
       conveyorId: EMPTY_SLOT,
+      path,
     };
 
     this.connections.set(id, edge);

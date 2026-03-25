@@ -4,7 +4,7 @@
 // ============================================================
 
 export interface MachineDefinition {
-  /** Unique identifier: "source", "splitter", "cutter", etc. */
+  /** Unique identifier: "extractor", "splitter", "cutter", etc. */
   id: string;
 
   /** Human-readable name shown in UI. */

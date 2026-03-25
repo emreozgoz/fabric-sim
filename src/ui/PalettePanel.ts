@@ -2,12 +2,13 @@ import { MachineDefinition } from '../core/machines/MachineDefinition.js';
 
 // Machine definitions for the palette (same as GameScene)
 const PALETTE_MACHINES: MachineDefinition[] = [
-  { id: "source", displayName: "Source", width: 1, height: 1, inputCount: 0, outputCount: 1, processingTicks: 0, inputBufferSize: 0, outputBufferSize: 4, category: "producer" },
+  { id: "extractor", displayName: "Source", width: 1, height: 1, inputCount: 0, outputCount: 1, processingTicks: 0, inputBufferSize: 0, outputBufferSize: 4, category: "producer" },
   { id: "cutter", displayName: "Cutter", width: 2, height: 1, inputCount: 1, outputCount: 1, processingTicks: 3, inputBufferSize: 2, outputBufferSize: 2, category: "processor" },
   { id: "rotator", displayName: "Rotator", width: 1, height: 1, inputCount: 1, outputCount: 1, processingTicks: 2, inputBufferSize: 2, outputBufferSize: 2, category: "processor" },
   { id: "splitter", displayName: "Splitter", width: 1, height: 1, inputCount: 1, outputCount: 2, processingTicks: 1, inputBufferSize: 2, outputBufferSize: 2, category: "logistics" },
   { id: "mixer", displayName: "Mixer", width: 2, height: 2, inputCount: 2, outputCount: 1, processingTicks: 4, inputBufferSize: 2, outputBufferSize: 2, category: "processor" },
   { id: "logic-gateway", displayName: "Logic Gate", width: 1, height: 1, inputCount: 1, outputCount: 2, processingTicks: 1, inputBufferSize: 2, outputBufferSize: 2, category: "logic" },
+  { id: "hub", displayName: "HUB", width: 4, height: 4, inputCount: 4, outputCount: 0, processingTicks: 0, inputBufferSize: 10, outputBufferSize: 0, category: "utility" },
 ];
 
 export class PalettePanel {
@@ -71,7 +72,7 @@ export class PalettePanel {
 
   private getMachineIcon(id: string): string {
     switch (id) {
-      case 'source': return '▶';
+      case 'extractor': return '▶';
       case 'cutter': return '✂';
       case 'rotator': return '↻';
       case 'splitter': return 'Y';
@@ -87,9 +88,9 @@ export class PalettePanel {
       const card = document.createElement('button');
       card.className = 'machine-btn';
       card.dataset.index = String(index);
-      
+
       const iconChar = this.getMachineIcon(def.id);
-      
+
       card.innerHTML = `
         <div class="machine-icon icon-${def.id.split('-')[0]}">${iconChar}</div>
         <div class="machine-info">
@@ -153,7 +154,7 @@ export class PalettePanel {
         btnConnect.textContent = '🔗 Connect (C)';
       }
     }
-    
+
     // Clear selection if in connect mode for visual clarity
     const buttons = document.querySelectorAll('.machine-btn');
     if (active) {

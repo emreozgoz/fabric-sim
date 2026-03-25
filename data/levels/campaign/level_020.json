@@ -5,7 +5,7 @@
   "gridWidth": 20,
   "gridHeight": 15,
   "timeLimitSeconds": 120,
-  "allowedMachines": ["source", "splitter", "sink"],
+  "allowedMachines": ["extractor", "splitter", "sink"],
   "goals": [
     {
       "type": "deliver",
@@ -44,7 +44,7 @@
   "prePlacedMachines": [
     {
       "localId": "source_a",
-      "definitionId": "source",
+      "definitionId": "extractor",
       "gridX": 2,
       "gridY": 4,
       "rotation": "RIGHT",
@@ -52,7 +52,7 @@
     },
     {
       "localId": "source_b",
-      "definitionId": "source",
+      "definitionId": "extractor",
       "gridX": 2,
       "gridY": 10,
       "rotation": "RIGHT",

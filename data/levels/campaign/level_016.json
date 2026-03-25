@@ -5,7 +5,7 @@
   "gridWidth": 20,
   "gridHeight": 15,
   "timeLimitSeconds": 90,
-  "allowedMachines": ["source", "sink"],
+  "allowedMachines": ["extractor", "sink"],
   "goals": [
     {
       "type": "deliver",
@@ -37,7 +37,7 @@
   "prePlacedMachines": [
     {
       "localId": "source_a",
-      "definitionId": "source",
+      "definitionId": "extractor",
       "gridX": 2,
       "gridY": 3,
       "rotation": "RIGHT",
@@ -45,7 +45,7 @@
     },
     {
       "localId": "source_b",
-      "definitionId": "source",
+      "definitionId": "extractor",
       "gridX": 2,
       "gridY": 7,
       "rotation": "RIGHT",
@@ -53,7 +53,7 @@
     },
     {
       "localId": "source_c",
-      "definitionId": "source",
+      "definitionId": "extractor",
       "gridX": 2,
       "gridY": 11,
       "rotation": "RIGHT",

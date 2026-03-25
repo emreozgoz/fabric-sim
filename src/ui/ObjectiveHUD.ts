@@ -8,7 +8,6 @@ import Phaser from 'phaser';
 import { GoalChecker } from '../core/goals/GoalChecker.js';
 import { GoalStatus, DeliverGoal } from '../core/goals/GoalTypes.js';
 import { GameModeManager } from '../modes/GameModeManager.js';
-import { ITEM_COLORS } from '../rendering/RenderConstants.js';
 import { drawItemShape } from '../rendering/ItemShapeDrawer.js';
 import { ItemColor, ItemShape } from '../core/simulation/types.js';
 
@@ -176,9 +175,12 @@ export class ObjectiveHUD {
           : 0;
         const colorIdx = dg.color !== null
           ? ItemColor[dg.color as keyof typeof ItemColor]
-          : 3;
-        const fillColor = ITEM_COLORS[colorIdx] ?? 0xffcc00;
-        drawItemShape(gfx, iconX, iconY, 6, shapeIdx, fillColor);
+          : 0;
+
+        const shapes = [shapeIdx, shapeIdx, shapeIdx, shapeIdx];
+        const colors = [colorIdx, colorIdx, colorIdx, colorIdx];
+
+        drawItemShape(gfx, iconX, iconY, 6, shapes, colors);
         this.goalIcons.push(gfx);
       }
 

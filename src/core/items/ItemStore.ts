@@ -24,8 +24,9 @@ export class ItemStore {
 
   constructor() {
     this.typeIds = new Uint16Array(MAX_ITEMS);
-    this.colors = new Uint8Array(MAX_ITEMS);
-    this.shapes = new Uint8Array(MAX_ITEMS);
+    // 4 quadrants per item: TR (0), BR (1), BL (2), TL (3)
+    this.colors = new Uint8Array(MAX_ITEMS * 4);
+    this.shapes = new Uint8Array(MAX_ITEMS * 4);
     this.flags = new Uint8Array(MAX_ITEMS);
     this.alive = new Uint8Array(MAX_ITEMS);
 
@@ -57,8 +58,40 @@ export class ItemStore {
     this.freeHead = this.freeList[id];
 
     this.typeIds[id] = typeId;
-    this.colors[id] = color;
-    this.shapes[id] = shape;
+
+    // Fill all 4 quadrants with the monolithic color/shape by default
+    const baseIdx = id * 4;
+    for (let i = 0; i < 4; i++) {
+      this.colors[baseIdx + i] = color;
+      this.shapes[baseIdx + i] = shape;
+    }
+
+    this.flags[id] = 0;
+    this.alive[id] = 1;
+
+    this._count++;
+    return id;
+  }
+
+  // ---- Create Quad (Phase 3 True Geometry) ----
+  createQuad(
+    typeId: number,
+    colors: [ItemColor, ItemColor, ItemColor, ItemColor],
+    shapes: [ItemShape, ItemShape, ItemShape, ItemShape]
+  ): number {
+    if (this.freeHead === FREE_END) return EMPTY_SLOT;
+
+    const id = this.freeHead;
+    this.freeHead = this.freeList[id];
+
+    this.typeIds[id] = typeId;
+
+    const baseIdx = id * 4;
+    for (let i = 0; i < 4; i++) {
+      this.colors[baseIdx + i] = colors[i];
+      this.shapes[baseIdx + i] = shapes[i];
+    }
+
     this.flags[id] = 0;
     this.alive[id] = 1;
 
@@ -85,12 +118,22 @@ export class ItemStore {
     return id >= 0 && id < MAX_ITEMS && this.alive[id] === 1;
   }
 
+  // Gets the Top-Right (0) quad by default for legacy code
   getColor(id: number): ItemColor {
-    return this.colors[id] as ItemColor;
+    return this.colors[id * 4] as ItemColor;
   }
 
+  getColorQuad(id: number, quadIndex: number): ItemColor {
+    return this.colors[id * 4 + quadIndex] as ItemColor;
+  }
+
+  // Gets the Top-Right (0) quad by default for legacy code
   getShape(id: number): ItemShape {
-    return this.shapes[id] as ItemShape;
+    return this.shapes[id * 4] as ItemShape;
+  }
+
+  getShapeQuad(id: number, quadIndex: number): ItemShape {
+    return this.shapes[id * 4 + quadIndex] as ItemShape;
   }
 
   getTypeId(id: number): number {
@@ -106,10 +149,20 @@ export class ItemStore {
   }
 
   setColor(id: number, color: ItemColor): void {
-    this.colors[id] = color;
+    const baseIdx = id * 4;
+    for (let i = 0; i < 4; i++) this.colors[baseIdx + i] = color;
+  }
+
+  setColorQuad(id: number, quadIndex: number, color: ItemColor): void {
+    this.colors[id * 4 + quadIndex] = color;
   }
 
   setShape(id: number, shape: ItemShape): void {
-    this.shapes[id] = shape;
+    const baseIdx = id * 4;
+    for (let i = 0; i < 4; i++) this.shapes[baseIdx + i] = shape;
+  }
+
+  setShapeQuad(id: number, quadIndex: number, shape: ItemShape): void {
+    this.shapes[id * 4 + quadIndex] = shape;
   }
 }

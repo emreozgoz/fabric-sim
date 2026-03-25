@@ -5,7 +5,7 @@
   "gridWidth": 20,
   "gridHeight": 15,
   "timeLimitSeconds": null,
-  "allowedMachines": ["source", "logic-gateway", "cutter", "sink"],
+  "allowedMachines": ["extractor", "logic-gateway", "cutter", "sink"],
   "goals": [
     {
       "type": "deliver",
@@ -30,7 +30,7 @@
   "prePlacedMachines": [
     {
       "localId": "source_a",
-      "definitionId": "source",
+      "definitionId": "extractor",
       "gridX": 2,
       "gridY": 7,
       "rotation": "RIGHT",

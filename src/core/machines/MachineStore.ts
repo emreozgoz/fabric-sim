@@ -179,7 +179,7 @@ export class MachineStore {
     }
 
     // Track source machines separately.
-    if (definitionId === 'source') {
+    if (definitionId === 'extractor') {
       this.sourceIds[this._sourceCount] = id;
       this._sourceCount++;
       for (let i = this._sourceCount - 1; i > 0; i--) {
@@ -220,7 +220,7 @@ export class MachineStore {
     }
 
     // Remove from sourceIds if it was a source machine.
-    if (this.definitionIds[id] === 'source') {
+    if (this.definitionIds[id] === 'extractor') {
       for (let i = 0; i < this._sourceCount; i++) {
         if (this.sourceIds[i] === id) {
           // Swap with last and decrement.

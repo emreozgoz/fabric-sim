@@ -1,15 +1,17 @@
 import Phaser from 'phaser';
 import { createSimulationState, SimulationState } from '../core/simulation/SimulationState.js';
+import { Direction } from '../core/simulation/types.js';
 import { SimulationLoop } from '../core/simulation/SimulationLoop.js';
 import { TickScheduler } from '../core/simulation/TickScheduler.js';
 import { MachineDefinition } from '../core/machines/MachineDefinition.js';
-import { TILE_SIZE, CONVEYOR_SPEED } from '../config.js';
+import { TILE_SIZE } from '../config.js';
 import { GridRenderer } from '../rendering/GridRenderer.js';
 import { CameraSystem } from '../rendering/CameraSystem.js';
 import { MachineRenderer } from '../rendering/MachineRenderer.js';
 import { ConveyorRenderer } from '../rendering/ConveyorRenderer.js';
 import { InputHandler } from '../input/InputHandler.js';
 import { PalettePanel } from '../ui/PalettePanel.js';
+import { BlueprintManager } from '../core/blueprints/BlueprintManager.js';
 import { SimControls } from '../ui/SimControls.js';
 import { GhostPreview } from '../rendering/GhostPreview.js';
 import { ConnectionWire } from '../rendering/ConnectionWire.js';
@@ -20,12 +22,15 @@ import { LevelDefinition } from '../modes/LevelDefinition.js';
 import { GoalChecker } from '../core/goals/GoalChecker.js';
 import { ObjectiveHUD } from '../ui/ObjectiveHUD.js';
 import { ProgressionStore } from '../core/progression/ProgressionStore.js';
+import { ProgressionManager } from '../core/progression/ProgressionManager.js';
 import { calculateStars } from '../modes/StarCalculator.js';
 import { PerformanceMonitor } from '../debug/PerformanceMonitor.js';
+import { SinkCounter } from '../core/goals/SinkCounter.js';
+import { setSinkCounter } from '../core/machines/MachineBehaviors.js';
 
 // Machine definition data (inline for now, later loaded from JSON)
 const MACHINE_DEFS: MachineDefinition[] = [
-  { id: "source", displayName: "Source", width: 1, height: 1, inputCount: 0, outputCount: 1, processingTicks: 0, inputBufferSize: 0, outputBufferSize: 4, category: "producer" },
+  { id: "extractor", displayName: "Extractor", width: 1, height: 1, inputCount: 0, outputCount: 1, processingTicks: 0, inputBufferSize: 0, outputBufferSize: 4, category: "producer" },
   { id: "conveyor", displayName: "Conveyor", width: 1, height: 1, inputCount: 1, outputCount: 1, processingTicks: 0, inputBufferSize: 1, outputBufferSize: 1, category: "logistics" },
   { id: "splitter", displayName: "Splitter", width: 1, height: 1, inputCount: 1, outputCount: 2, processingTicks: 1, inputBufferSize: 2, outputBufferSize: 2, category: "logistics" },
   { id: "cutter", displayName: "Cutter", width: 2, height: 1, inputCount: 1, outputCount: 1, processingTicks: 3, inputBufferSize: 2, outputBufferSize: 2, category: "processor" },
@@ -34,6 +39,7 @@ const MACHINE_DEFS: MachineDefinition[] = [
   { id: "logic-gateway", displayName: "Logic Gateway", width: 1, height: 1, inputCount: 1, outputCount: 2, processingTicks: 1, inputBufferSize: 2, outputBufferSize: 2, category: "logic" },
   { id: "programmable-node", displayName: "Programmable Node", width: 2, height: 2, inputCount: 2, outputCount: 2, processingTicks: 2, inputBufferSize: 4, outputBufferSize: 4, category: "logic" },
   { id: "sink", displayName: "Sink", width: 1, height: 1, inputCount: 1, outputCount: 0, processingTicks: 1, inputBufferSize: 4, outputBufferSize: 0, category: "consumer" },
+  { id: "hub", displayName: "HUB", width: 4, height: 4, inputCount: 4, outputCount: 0, processingTicks: 0, inputBufferSize: 10, outputBufferSize: 0, category: "utility" },
 ];
 
 export interface GameSceneData {
@@ -53,6 +59,7 @@ export class GameScene extends Phaser.Scene {
   private conveyorRenderer!: ConveyorRenderer;
   private inputHandler!: InputHandler;
   private palettePanel!: PalettePanel;
+  private blueprintManager!: BlueprintManager;
   private ghostPreview!: GhostPreview;
   private connectionWire!: ConnectionWire;
   private machineTooltip!: MachineTooltip;
@@ -71,6 +78,10 @@ export class GameScene extends Phaser.Scene {
   private levelReady: boolean = false;
   private victoryTriggered: boolean = false;
   private defeatTriggered: boolean = false;
+
+  // Sandbox progression
+  private progressionManager: ProgressionManager | null = null;
+  private sinkCounter: SinkCounter | null = null;
 
   constructor() {
     super({ key: 'GameScene' });
@@ -110,10 +121,22 @@ export class GameScene extends Phaser.Scene {
       this.simState.machineRegistry.register(def);
     }
 
-    // 2. Create a demo level
+    // 2. Setup Sandbox Progression and Goals
+    this.progressionManager = new ProgressionManager();
+    this.sinkCounter = new SinkCounter();
+    setSinkCounter(this.sinkCounter);
+
+    // Create an initial GoalChecker binding to the first progression quest
+    const currentQuest = this.progressionManager.getCurrentQuest();
+    if (currentQuest) {
+      const sinkMap = new Map<string, number>();
+      this.goalChecker = new GoalChecker([currentQuest.goal], this.sinkCounter, sinkMap);
+    }
+
+    // 3. Create a demo level (Places the central HUB and binds it to the sink map)
     this.setupDemoLevel();
 
-    // 3. Create mode manager (sandbox config)
+    // 4. Create mode manager (sandbox config)
     this.modeManager = new GameModeManager({
       mode: GameMode.SANDBOX,
       levelId: null,
@@ -122,12 +145,18 @@ export class GameScene extends Phaser.Scene {
       challengeSeed: null,
     });
 
-    // 4. Setup everything
+    // 5. Setup everything
     this.setupSubsystems();
+    this.objectiveHUD = new ObjectiveHUD(this);
 
-    // 5. PalettePanel: show all machines
-    this.palettePanel.setAllowedMachines(null);
+    // 6. PalettePanel: show only unlocked machines
+    this.palettePanel.setAllowedMachines(this.progressionManager.getUnlockedMachines());
     this.palettePanel.show();
+
+    // Center camera on the HUB
+    const centerGridX = Math.floor(this.simState.grid.width / 2);
+    const centerGridY = Math.floor(this.simState.grid.height / 2);
+    this.cameraSystem.centerOn(centerGridX * TILE_SIZE, centerGridY * TILE_SIZE);
 
     this.levelReady = true;
   }
@@ -238,15 +267,16 @@ export class GameScene extends Phaser.Scene {
     const worldHeight = this.simState.grid.height * TILE_SIZE;
 
     this.gridRenderer = new GridRenderer(this);
-    this.gridRenderer.drawGrid(this.simState.grid.width, this.simState.grid.height);
+    this.gridRenderer.drawGrid(this.simState.grid.width, this.simState.grid.height, this.simState.environment);
 
     this.cameraSystem = new CameraSystem(this, worldWidth, worldHeight);
     this.machineRenderer = new MachineRenderer(this);
     this.conveyorRenderer = new ConveyorRenderer(this);
 
-    // Palette + Input
+    // Palette + Input + Blueprints
     this.palettePanel = new PalettePanel();
-    this.inputHandler = new InputHandler(this, this.simState, this.palettePanel);
+    this.blueprintManager = new BlueprintManager(this.simState);
+    this.inputHandler = new InputHandler(this, this.simState, this.palettePanel, this.blueprintManager);
 
     // Simulation controls, ghost, wires, tooltip
     new SimControls(this, this.simLoop, this.tickScheduler);
@@ -268,51 +298,30 @@ export class GameScene extends Phaser.Scene {
 
   private setupDemoLevel(): void {
     const state = this.simState;
-    const RIGHT = 1; // Direction.RIGHT
 
-    // Chain 1: Source -> Conveyor(cap 4) -> Cutter
-    const src1 = state.machines.create("source", 2, 2, RIGHT, state.machineRegistry, state.machineBuffers);
-    const cut1 = state.machines.create("cutter", 8, 2, RIGHT, state.machineRegistry, state.machineBuffers);
+    // Calculate center of grid
+    const centerGridX = Math.floor(state.grid.width / 2) - 2; // -2 to center the 4x4 hub properly
+    const centerGridY = Math.floor(state.grid.height / 2) - 2;
 
+    // Place central HUB
+    const hubId = state.machines.create("hub", centerGridX, centerGridY, Direction.RIGHT, state.machineRegistry, state.machineBuffers);
+    if (hubId !== -1) {
+      const hubDef = state.machineRegistry.get("hub")!;
+      state.grid.placeMachine(hubId, centerGridX, centerGridY, hubDef.width, hubDef.height);
+
+      // Bind HUB to the GoalChecker
+      if (this.goalChecker) {
+        // We dive in to override the sinkLocalIdToMachineId mapping
+        // since GoalChecker constructor was called before HUB creation.
+        // It expects 'hub_main' to resolve to hubId.
+        (this.goalChecker as any).sinkLocalIdToMachineId.set('hub_main', hubId);
+      }
+    }
+
+    // Create a demo Extractor and map to help player understand
+    const src1 = state.machines.create("extractor", centerGridX - 8, centerGridY + 1, Direction.RIGHT, state.machineRegistry, state.machineBuffers);
     if (src1 !== -1) {
-      const srcDef = state.machineRegistry.get("source")!;
-      state.grid.placeMachine(src1, 2, 2, srcDef.width, srcDef.height);
-    }
-    if (cut1 !== -1) {
-      const cutDef = state.machineRegistry.get("cutter")!;
-      state.grid.placeMachine(cut1, 8, 2, cutDef.width, cutDef.height);
-    }
-
-    if (src1 !== -1 && cut1 !== -1) {
-      const conn1 = state.connections.create(src1, 0, cut1, 0);
-      const conv1 = state.conveyors.create(conn1, 4, CONVEYOR_SPEED);
-      state.connections.setConveyorId(conn1, conv1);
-    }
-
-    // Chain 2: Source -> Conveyor(cap 3) -> Rotator
-    const src2 = state.machines.create("source", 2, 5, RIGHT, state.machineRegistry, state.machineBuffers);
-    const rot1 = state.machines.create("rotator", 8, 5, RIGHT, state.machineRegistry, state.machineBuffers);
-
-    if (src2 !== -1) state.grid.placeMachine(src2, 2, 5, 1, 1);
-    if (rot1 !== -1) state.grid.placeMachine(rot1, 8, 5, 1, 1);
-
-    if (src2 !== -1 && rot1 !== -1) {
-      const conn2 = state.connections.create(src2, 0, rot1, 0);
-      const conv2 = state.conveyors.create(conn2, 3, CONVEYOR_SPEED);
-      state.connections.setConveyorId(conn2, conv2);
-    }
-
-    // Chain 3: Source -> Conveyor(cap 5) -> Splitter
-    const src3 = state.machines.create("source", 2, 8, RIGHT, state.machineRegistry, state.machineBuffers);
-    const spl1 = state.machines.create("splitter", 9, 8, RIGHT, state.machineRegistry, state.machineBuffers);
-
-    if (src3 !== -1) state.grid.placeMachine(src3, 2, 8, 1, 1);
-    if (spl1 !== -1) state.grid.placeMachine(spl1, 9, 8, 1, 1);
-
-    if (src3 !== -1 && spl1 !== -1) {
-      const conn3 = state.connections.create(src3, 0, spl1, 0);
-      const conv3 = state.conveyors.create(conn3, 5, CONVEYOR_SPEED);
-      state.connections.setConveyorId(conn3, conv3);
+      state.grid.placeMachine(src1, centerGridX - 8, centerGridY + 1, 1, 1);
     }
   }
 
@@ -350,13 +359,36 @@ export class GameScene extends Phaser.Scene {
       }
     }
 
+    // 3. Sandbox Progression evaluation
+    if (this.progressionManager && this.goalChecker && this.modeManager.getConfig().isSandbox) {
+      if (this.simState.tick % 5 === 0) {
+        const leveledUp = this.progressionManager.checkProgress(this.goalChecker);
+        if (leveledUp) {
+          // Update Palette
+          this.palettePanel.setAllowedMachines(this.progressionManager.getUnlockedMachines());
+
+          // Set the next quest into the GoalChecker
+          const nextQuest = this.progressionManager.getCurrentQuest();
+          if (nextQuest) {
+            // Update GoalChecker to track the newly requested goal while maintaining the HUB sink mapping
+            const sinkMap = (this.goalChecker as any).sinkLocalIdToMachineId;
+            this.goalChecker = new GoalChecker([nextQuest.goal], this.sinkCounter!, sinkMap);
+          } else {
+            // All quests done — maybe fire a victory event?
+            console.log("All Sandbox Sandbox Progression Quests Completed!");
+            this.goalChecker = null; // Turns off HUD goal tracking
+          }
+        }
+      }
+    }
+
     // 4. Update ObjectiveHUD
     if (this.objectiveHUD && this.goalChecker) {
       this.objectiveHUD.update(this.goalChecker, this.modeManager);
     }
 
     // 5. Camera
-    this.cameraSystem.update();
+    this.cameraSystem.update(delta);
 
     // 6. Render machines
     this.machineRenderer.update(
@@ -375,6 +407,8 @@ export class GameScene extends Phaser.Scene {
     this.ghostPreview.update(
       this.inputHandler.getSelectedMachineType(),
       this.inputHandler.getConnectMode(),
+      this.blueprintManager,
+      this.inputHandler.getIsPasteMode()
     );
     this.connectionWire.update(
       this.inputHandler.getConnectMode(),
